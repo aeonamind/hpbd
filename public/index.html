@@ -8,20 +8,20 @@
 <title>/*__TITLE__*/</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Dancing+Script:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Dancing+Script:wght@500;700&family=Patrick+Hand&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&display=swap" rel="stylesheet">
 <script>
 /* CONFIG do server.js sinh ra từ biến môi trường (.env). Đừng sửa ở đây — sửa file .env. */
 const CONFIG = /*__CONFIG__*/null;
 // Theme: ?theme=xxx (preview) > CONFIG.theme (THEME in Vault/.env) > pastel
 (() => {
-  const ok = ['pastel', 'mint', 'navy', 'night'];
+  const ok = ['pastel', 'mint', 'navy', 'night', 'aurora'];
   const q = (location.search.match(/[?&]theme=([a-z]+)/) || [])[1];
   const t = [q, CONFIG && CONFIG.theme].find(x => ok.includes(x)) || 'pastel';
   document.documentElement.dataset.theme = t;
 })();
 </script>
 <style>
-/* ===== Themes: switch with THEME (pastel | mint | navy | night) or ?theme= ===== */
+/* ===== Themes: switch with THEME (pastel | mint | navy | night | aurora) or ?theme= ===== */
 :root{ /* night: the original dark purple + pink */
   --bg:radial-gradient(120% 90% at 50% 0%,#1d1247 0%,#120c33 45%,#07061a 100%);
   --pink:#ff8fb1; --peach:#ffb88c; --gold:#ffd36b;
@@ -33,6 +33,7 @@ const CONFIG = /*__CONFIG__*/null;
   --cake1:#e8789e; --cake2:#ffc2d4; --cake3:#ffd6e2; --cake4:#f597b6; --cakeTop:#ffe6ee; --cakeTop2:#ffd0de; --stripe:#ff9ec0; --nameShadow:#d65c86;
   --star:255,226,150; --shapeLine:rgba(255,200,220,.85); --shapeFill:rgba(255,143,177,.18);
   --last1:#ff7fa8; --last2:#b98aff; --cardInk:#3d1f35;
+  --fDisplay:'Dancing Script',cursive; --fDisplayW:700; --fDisplayS:normal; --fHand:'Patrick Hand',cursive;
 }
 [data-theme=pastel]{ /* warm cream, coral & butter, balloons */
   --bg:radial-gradient(55% 35% at 12% 8%,rgba(255,201,74,.28),transparent 70%),radial-gradient(50% 40% at 92% 88%,rgba(107,197,255,.22),transparent 70%),linear-gradient(170deg,#fffaf3 0%,#fff0e2 55%,#ffe6d6 100%);
@@ -69,6 +70,19 @@ const CONFIG = /*__CONFIG__*/null;
   --star:242,193,78; --shapeLine:rgba(245,205,106,.95); --shapeFill:rgba(242,193,78,.16);
   --last1:#f2c14e; --last2:#5b8fd1; --cardInk:#24324a;
 }
+[data-theme=aurora]{ /* modern dark: near-black, drifting aurora light, film grain, editorial serif */
+  --bg:radial-gradient(90% 60% at 50% -10%,#1a1530 0%,#0b0a12 55%,#07070b 100%);
+  --pink:#c4b5fd; --peach:#f9a8d4; --gold:#fcd34d;
+  --t1:#ede9fe; --t2:#f9a8d4; --glow:167,139,250; --btnInk:#0c0b14;
+  --ink:#eceaf4; --muted:rgba(236,234,244,.58);
+  --glass:rgba(255,255,255,.05); --glassLine:rgba(255,255,255,.13); --shadow:rgba(0,0,0,.55);
+  --paper:#16141f; --paperInk:#e6e3f1; --rose:#c4b5fd; --rule:196,181,253;
+  --env1:#26223a; --env2:#3a3358; --env3:#2c2743; --flap:#433b69; --seal1:#f0abfc; --seal2:#8b5cf6; --sealInk:#fff;
+  --cake1:#6d5bd0; --cake2:#c4b5fd; --cake3:#f1edff; --cake4:#a78bfa; --cakeTop:#f7f5ff; --cakeTop2:#ddd6fe; --stripe:#f9a8d4; --nameShadow:#5b45c9;
+  --star:226,214,255; --shapeLine:rgba(221,214,254,.9); --shapeFill:rgba(167,139,250,.12);
+  --last1:#7c3aed; --last2:#db2777; --cardInk:#eceaf4;
+  --fDisplay:'Fraunces',Georgia,serif; --fDisplayW:400; --fDisplayS:italic; --fHand:'Fraunces',Georgia,serif;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{
@@ -91,7 +105,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 }
 .scene.active{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease .25s,transform 1.1s cubic-bezier(.2,.8,.2,1) .25s,visibility 0s}
 
-.script{font-family:'Dancing Script',cursive;font-weight:700}
+.script{font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS)}
 h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   background:linear-gradient(90deg,var(--t1),var(--t2),var(--t1));background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;
@@ -153,7 +167,7 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .base::before{content:'';position:absolute;top:-24px;left:0;right:0;height:48px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fff,var(--cakeTop) 70%,var(--cakeTop2))}
 .base::after{content:'';position:absolute;top:0;left:0;right:0;height:30px;
   background:radial-gradient(circle at 12px 2px,var(--cakeTop) 9px,transparent 10px) 0 0/26px 30px repeat-x;opacity:.95}
-.cake-name{position:absolute;left:0;right:0;bottom:30px;font-family:'Dancing Script',cursive;font-weight:700;font-size:28px;color:#fff;text-shadow:0 2px 0 var(--nameShadow),0 0 10px rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.cake-name{position:absolute;left:0;right:0;bottom:30px;font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);font-size:28px;color:#fff;text-shadow:0 2px 0 var(--nameShadow),0 0 10px rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 .c{position:absolute;width:26px;height:66px;margin-left:-13px;cursor:pointer}
 .stick{position:absolute;bottom:0;left:50%;width:8px;height:40px;margin-left:-4px;border-radius:3px 3px 2px 2px;
   background:repeating-linear-gradient(-45deg,#fff 0 5px,var(--stripe) 5px 10px);box-shadow:inset -2px 0 0 rgba(0,0,0,.08)}
@@ -182,7 +196,7 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .envelope.gone{opacity:0;transform:translateY(40px) scale(.9);pointer-events:none}
 .env-back{position:absolute;inset:0;background:var(--env1);border-radius:10px;box-shadow:0 24px 60px var(--shadow)}
 .env-letter{position:absolute;left:7%;right:7%;top:7%;bottom:10%;background:var(--paper);border-radius:4px;z-index:2;display:flex;align-items:flex-start;justify-content:center;padding-top:10%;
-  font-family:'Dancing Script',cursive;font-weight:700;font-size:24px;color:var(--rose);transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s}
+  font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);font-size:24px;color:var(--rose);transition:transform 1s cubic-bezier(.2,.8,.2,1) .55s}
 .env-front{position:absolute;inset:0;z-index:3;border-radius:10px;background:linear-gradient(160deg,var(--env2),var(--env3));clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
 .env-flap{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;background:linear-gradient(var(--flap),var(--env1));clip-path:polygon(0 0,100% 0,50% 100%);
   transform-origin:top;transition:transform .7s ease,z-index 0s linear .35s}
@@ -196,14 +210,14 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 16px);pointer-events:none}
 .paper{width:min(520px,100%);max-height:calc(100dvh - 150px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;
   background-color:var(--paper);background-image:repeating-linear-gradient(transparent 0 31px,rgba(var(--rule),.13) 31px 32px);background-attachment:local;
-  color:var(--paperInk);border-radius:12px;padding:26px 22px 30px;font-family:'Patrick Hand',cursive;font-size:20px;line-height:32px;
+  color:var(--paperInk);border-radius:12px;padding:26px 22px 30px;font-family:var(--fHand);font-size:20px;line-height:32px;
   box-shadow:0 30px 80px var(--shadow);opacity:0;transform:translateY(30px) scale(.94);transition:opacity .9s,transform .9s;user-select:text;-webkit-user-select:text}
 .paper-wrap.show{pointer-events:auto}
 .paper-wrap.show .paper{opacity:1;transform:none}
 #letterText{white-space:pre-wrap}
 .caret{display:inline-block;width:2px;height:20px;background:var(--rose);vertical-align:-3px;margin-left:1px;animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.sig{font-family:'Dancing Script',cursive;font-weight:700;font-size:30px;color:var(--rose);text-align:right;margin-top:10px;opacity:0;transition:opacity 1.2s}
+.sig{font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);font-size:30px;color:var(--rose);text-align:right;margin-top:10px;opacity:0;transition:opacity 1.2s}
 .sig.show{opacity:1}
 #letterNext{margin-top:14px}
 
@@ -213,7 +227,7 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   perspective:1100px;color:var(--cardInk);
   transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform;cursor:grab}
 .card.drag{transition:none}
-.card .num{font-family:'Dancing Script',cursive;font-weight:700;font-size:70px;line-height:1;color:#fff;text-shadow:0 3px 14px rgba(var(--rule),.4);margin-bottom:14px}
+.card .num{font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);font-size:70px;line-height:1;color:#fff;text-shadow:0 3px 14px rgba(var(--rule),.4);margin-bottom:14px}
 .card p{font-size:clamp(18px,5vw,21px);line-height:1.55;font-weight:500;margin:0}
 .card .hint{position:absolute;bottom:16px;font-size:12px;opacity:.55}
 
@@ -227,12 +241,12 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s;position:relative;cursor:zoom-in}
 .polaroid.show{opacity:1;transform:rotate(var(--r))}
 .polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#eee}
-.polaroid figcaption{position:absolute;left:6px;right:6px;bottom:6px;font-family:'Dancing Script',cursive;font-weight:700;color:#5a3344;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.polaroid figcaption{position:absolute;left:6px;right:6px;bottom:6px;font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);color:#5a3344;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .polaroid::before{content:'';position:absolute;top:-10px;left:50%;width:56px;height:20px;margin-left:-28px;background:rgba(255,220,230,.75);transform:rotate(-3deg)}
 #lightbox{position:fixed;inset:0;z-index:70;background:rgba(5,3,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 #lightbox.show{opacity:1;visibility:visible;transition:opacity .4s}
 #lightbox img{max-width:100%;max-height:75dvh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#lightbox p{font-family:'Dancing Script',cursive;font-size:26px;margin:14px 0 0}
+#lightbox p{font-family:var(--fDisplay);font-style:var(--fDisplayS);font-size:26px;margin:14px 0 0}
 
 /* ---------- final ---------- */
 #s-final{justify-content:flex-start}
@@ -247,7 +261,7 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .ustar.pop::before{animation:popIn .5s ease-out,twk 1.6s ease-in-out .5s infinite alternate}
 @keyframes popIn{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes twk{from{opacity:.75;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
-#heartAge{position:absolute;left:0;right:0;text-align:center;font-family:'Dancing Script',cursive;font-weight:700;font-size:64px;color:var(--t1);
+#heartAge{position:absolute;left:0;right:0;text-align:center;font-family:var(--fDisplay);font-weight:var(--fDisplayW);font-style:var(--fDisplayS);font-size:64px;color:var(--t1);
   text-shadow:0 0 18px rgba(var(--glow),.55),0 0 40px rgba(var(--glow),.35);opacity:0;transform:scale(.6);transition:opacity 1.4s,transform 1.4s;pointer-events:none}
 #heartAge.show{opacity:1;transform:none}
 #finalMsg{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:3}
@@ -309,10 +323,60 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .card.last .face.back .num{color:#fff}
 .credit{font-size:10.5px;color:var(--muted);opacity:.7;margin-top:10px}
 .credit a{color:inherit}
+/* ---------- aurora theme: atmosphere + component overrides ---------- */
+#aurora,#grain{display:none}
+[data-theme=aurora] #aurora{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform}
+#aurora i:nth-child(1){width:120vmax;height:70vmax;left:-45vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(124,58,237,.42),transparent);animation:drift1 22s ease-in-out infinite alternate}
+#aurora i:nth-child(2){width:100vmax;height:65vmax;right:-50vmax;top:5vmax;background:radial-gradient(closest-side,rgba(219,39,119,.26),transparent);animation:drift2 26s ease-in-out infinite alternate}
+#aurora i:nth-child(3){width:110vmax;height:60vmax;left:-30vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(14,165,233,.2),transparent);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,10vmax) rotate(18deg) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-22vmax,14vmax) rotate(-14deg) scale(1.15)}}
+@keyframes drift3{to{transform:translate(14vmax,-12vmax) rotate(10deg) scale(.95)}}
+[data-theme=aurora] #grain{display:block;position:fixed;inset:-50%;z-index:45;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,3%)}}
+[data-theme=aurora] h1.script{font-weight:350;letter-spacing:-.025em;line-height:1.05;padding:0 .12em .06em;
+  background:linear-gradient(100deg,#f5f3ff 0%,#c4b5fd 30%,#f9a8d4 55%,#fdba74 75%,#f5f3ff 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 28px rgba(167,139,250,.25))}
+[data-theme=aurora] #s-start h1.script{font-size:clamp(48px,15vw,84px)}
+[data-theme=aurora] .sub{letter-spacing:.01em}
+[data-theme=aurora] #s-start .sub:first-of-type{text-transform:uppercase;letter-spacing:.32em;font-size:11px;font-weight:500;opacity:.75}
+[data-theme=aurora] .big-icon{font-size:40px;filter:drop-shadow(0 0 18px rgba(196,181,253,.6))}
+[data-theme=aurora] .btn{background:#f4f1ff;color:var(--btnInk);font-weight:500;letter-spacing:.01em;padding:15px 30px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 40px rgba(167,139,250,.35),inset 0 -2px 0 rgba(124,58,237,.12)}
+[data-theme=aurora] .btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);box-shadow:inset 0 0 0 1px var(--glassLine)}
+@keyframes pulseA{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 40px rgba(167,139,250,.3)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.7),0 10px 60px rgba(196,181,253,.65)}}
+[data-theme=aurora] .btn.pulse{animation:pulseA 2.6s ease-in-out infinite}
+[data-theme=aurora] #musicBtn{background:rgba(255,255,255,.04);backdrop-filter:blur(12px)}
+[data-theme=aurora] .line{font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(22px,6.2vw,30px);line-height:1.35;letter-spacing:-.015em}
+[data-theme=aurora] #introDots i.on{background:#ede9fe;box-shadow:0 0 10px rgba(196,181,253,.8)}
+[data-theme=aurora] .count div{backdrop-filter:blur(12px)}
+[data-theme=aurora] .count b{font-family:'Fraunces',serif;font-weight:400}
+[data-theme=aurora] .paper{background:rgba(22,20,31,.72);background-image:none;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);font-size:18.5px;line-height:1.75;font-weight:300;padding:30px 26px 32px;
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+[data-theme=aurora] .paper::-webkit-scrollbar{width:0}
+[data-theme=aurora] .env-letter{font-size:22px}
+[data-theme=aurora] .face{box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14)}
+[data-theme=aurora] .face.front{color:#fff;background:
+  radial-gradient(110% 70% at 50% -5%,hsla(var(--h),90%,68%,.55),transparent 62%),
+  radial-gradient(80% 50% at 50% 110%,hsla(calc(var(--h) + 50),90%,60%,.25),transparent 70%),#13111b}
+[data-theme=aurora] .face.back{color:var(--cardInk);background:radial-gradient(100% 60% at 50% 105%,hsla(var(--h),90%,65%,.28),transparent 65%),#16141f}
+[data-theme=aurora] .face.front .num{font-size:52px;text-shadow:0 0 24px hsla(var(--h),90%,75%,.7)}
+[data-theme=aurora] .face.back .num{color:hsl(var(--h),90%,82%)}
+[data-theme=aurora] .card p{font-family:'Fraunces',Georgia,serif;font-weight:340;font-size:clamp(19px,5.4vw,23px);line-height:1.45;letter-spacing:-.01em}
+[data-theme=aurora] .card.last .face.front,[data-theme=aurora] .card.last .face.back{background:
+  radial-gradient(110% 70% at 30% 0%,rgba(124,58,237,.75),transparent 60%),radial-gradient(90% 70% at 90% 100%,rgba(219,39,119,.6),transparent 65%),#13111b}
+[data-theme=aurora] #heartAge{color:#f5f3ff;font-weight:300}
+[data-theme=aurora] #finalText{font-size:15.5px;color:var(--muted)}
 </style>
 </head>
 <body>
+<div id="aurora"><i></i><i></i><i></i></div>
 <canvas id="sky"></canvas>
+<div id="grain"></div>
 <div id="floaters"></div>
 <div id="balloons"></div>
 <div id="dim"></div>
@@ -453,6 +517,7 @@ const T = {
   pastel: { light: true,  shape: 'meteor',  floaters: ['🎈', '🎈', '✦', '🎉'], seal: '★', icon: '🎉', confetti: ['#ff7a6b', '#ffc94a', '#6bc5ff', '#5cc9a7', '#ff9ecf', '#b89cff'] },
   mint:   { light: true,  shape: 'meteor',  floaters: ['🎈', '✦', '🌿', '🎈'], seal: '★', icon: '🎉', confetti: ['#1fae95', '#ffb38a', '#3aa8de', '#ffd166', '#ff8fa3', '#7ad3bd'] },
   navy:   { light: false, shape: 'meteor',  floaters: ['✦', '✧', '·', '✦'],   seal: '★', icon: '🎉', confetti: ['#f2c14e', '#9fd3ff', '#ffffff', '#ffdc8a', '#5b8fd1', '#f6a6b2'] },
+  aurora: { light: false, shape: 'meteor',  floaters: ['✦', '·', '✧', '·'],   seal: '✦', icon: '✨', confetti: ['#c4b5fd', '#f9a8d4', '#fdba74', '#7dd3fc', '#ffffff', '#a78bfa'] },
   night:  { light: false, shape: 'heart', floaters: ['♥', '♥', '✦'],        seal: '♥', icon: '💌', confetti: ['#ff8fb1', '#ffd36b', '#9be7ff', '#c9a2ff', '#ffffff', '#ffb88c', '#8affc1'] },
 }[THEME];
 document.querySelector('.seal').textContent = T.seal;
