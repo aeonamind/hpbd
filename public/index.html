@@ -676,16 +676,24 @@ const Sound = {
   click() { this.noise(0, .05, { f: 2400, q: 1.2, gain: .06, a: .003 }); },
   strike() { // match: scratch + ignition
     if (!this.ctx) return; const t = this.now();
-    for (let i = 0; i < 4; i++) this.noise(t + i * .035, .05, { f: 2600 + Math.random() * 1500, q: 1.5, gain: .25 });
-    this.noise(t + .16, .6, { type: 'lowpass', f: 500, f2: 2400, q: .6, gain: .28, a: .06 });
+    for (let i = 0; i < 3; i++) this.noise(t + i * .04, .05, { f: 2200 + Math.random() * 900, q: 1.2, gain: .1 });
+    this.noise(t + .14, .7, { type: 'lowpass', f: 300, f2: 1100, q: .5, gain: .12, a: .08 });
   },
-  ignite(i = 0) { // a single candle catching fire
+  ignite(i = 0, n = 17) { // a single candle catching fire
     const t = this.now();
-    this.noise(t, .16, { f: 1400 + i * 40, q: .8, gain: .07, a: .01 });
-    this.bell(this.arp(79, 5)[i % 5], t + .02, .022, 1.1);
+    this.noise(t, .22, { type: 'lowpass', f: 250, f2: 900, q: .6, gain: .05, a: .04 });
+    const steps = 6, k = Math.min(steps - 1, Math.floor(i * steps / n));
+    if (k !== this.lastIgnite || i === 0) { this.lastIgnite = k; this.bell(this.arp(69, steps)[k], t + .02, .03, 1.8); }
   },
-  blow() { this.noise(0, 1.1, { type: 'lowpass', f: 500, f2: 1800, q: .5, gain: .5, a: .12 }); },
-  puff() { this.noise(0, .1, { type: 'highpass', f: 1800, gain: .05 }); },
+  ready() { // all candles lit: one soft chord, no run of notes
+    const t = this.now(), a = this.arp(64, 4);
+    a.slice(0, 3).forEach((m, i) => this.bell(m, t + i * .03, .022, 2.6));
+  },
+  blow() { this.noise(0, 1.2, { type: 'lowpass', f: 350, f2: 1000, q: .4, gain: .16, a: .25 }); },
+  puff() {
+    if (!this.ctx || this.ctx.currentTime - (this.lastPuff || 0) < .16) return;
+    this.lastPuff = this.ctx.currentTime; this.noise(0, .14, { f: 800, q: .7, gain: .035, a: .01 });
+  },
   popper(pan = 0) { // party popper: crack + thump + confetti rustle
     if (!this.ctx) return; const t = this.now();
     this.noise(t, .05, { type: 'highpass', f: 1200, gain: .9, a: .001, pan });
@@ -1034,7 +1042,7 @@ function buildCandles() {
 function lightCandle(c) {
   if (!c.classList.contains('unlit')) return;
   c.classList.remove('unlit'); c.classList.add('lighting'); setTimeout(() => c.classList.remove('lighting'), 500);
-  Sound.ignite(lighted); vib(8);
+  Sound.ignite(lighted, N); vib(8);
   if (++lighted === N) candlesReady();
 }
 function candlesReady() {
@@ -1042,7 +1050,7 @@ function candlesReady() {
   $('#cakeControls').classList.remove('hidden');
   $('#cakeTitle').textContent = 'Ước một điều đi nào...';
   $('#cakeSub').textContent = 'Nhắm mắt lại, ước thật thầm, rồi thổi nến nhé 🕯️';
-  Sound.sparkle();
+  Sound.ready();
 }
 $('#lightBtn').onclick = async () => {
   if (lightingAll) return; lightingAll = true;
@@ -1068,7 +1076,7 @@ async function celebrate() {
   $('#cakeControls').classList.add('hidden');
   Track.mark('cake', `🎂 Đã thổi tắt ${N} ngọn nến (${blowHow})`);
   // lights off for a moment while the smoke rises...
-  Music.duck(0, .8);
+  Music.duck(.18, 1.2);
   $('#dim').classList.add('on'); vib(30);
   await sleep(1700);
   $('#cakeTitle').textContent = `Chúc mừng sinh nhật ${N} tuổi!`;
