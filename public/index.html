@@ -12,11 +12,11 @@
 <script>
 /* CONFIG do server.js sinh ra từ biến môi trường (.env). Đừng sửa ở đây — sửa file .env. */
 const CONFIG = /*__CONFIG__*/null;
-// Theme: ?theme=xxx (preview) > CONFIG.theme (THEME in Vault/.env) > pastel
+// Theme: ?theme=xxx (preview) > CONFIG.theme (THEME in Vault/.env) > aurora
 (() => {
   const ok = ['pastel', 'mint', 'navy', 'night', 'aurora'];
   const q = (location.search.match(/[?&]theme=([a-z]+)/) || [])[1];
-  const t = [q, CONFIG && CONFIG.theme].find(x => ok.includes(x)) || 'pastel';
+  const t = [q, CONFIG && CONFIG.theme].find(x => ok.includes(x)) || 'aurora';
   document.documentElement.dataset.theme = t;
 })();
 </script>

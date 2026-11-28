@@ -72,7 +72,7 @@ function buildState(env) {
     }),
     finalTitle: str('FINAL_TITLE', 'Chúc mừng sinh nhật, {name}!'),
     finalMessage: str('FINAL_MESSAGE'),
-    theme: str('THEME', 'pastel'), // pastel | mint | navy | night | aurora
+    theme: str('THEME', 'aurora'), // pastel | mint | navy | night | aurora
     track: true, // client always reports to /api/track; server decides whether to push
   };
   const fill = s => s.split('{name}').join(config.herName).split('{from}').join(config.fromName).split('{age}').join(config.age);
