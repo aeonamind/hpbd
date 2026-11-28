@@ -403,7 +403,6 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <h1 class="script js-name"></h1>
   <button class="btn pulse" id="startBtn" style="margin-top:26px">Mở quà nhé 🎁</button>
   <p class="tiny">🔊 Bật âm thanh lên để trọn vẹn hơn nha</p>
-  <p class="credit js-credit">Nhạc: “Wholesome”, “Carefree” — Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · CC BY 4.0</p>
 </section>
 
 <!-- INTRO -->
@@ -497,7 +496,6 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <div id="finalMsg" class="reveal">
     <h1 class="script" id="finalTitle"></h1>
     <p id="finalText"></p>
-    <p class="credit js-credit">Nhạc: Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
     <button class="btn ghost" id="replayBtn">↺ Xem lại từ đầu</button>
   </div>
 </section>
@@ -717,9 +715,10 @@ const Sound = {
    (iOS ignores <audio>.volume). CONFIG.music, if set, replaces both. */
 const Music = {
   tracks: {}, gains: {}, cur: null, duck_: null, ctx: null,
+  startAt: CONFIG.music ? {} : { party: 142.8 }, started: {},
   attach(ctx, out) {
     this.ctx = ctx;
-    const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/wholesome.mp3', party: 'audio/carefree.mp3' };
+    const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/kokuhaku.mp3', party: 'audio/stupid-girl.mp3' };
     this.duck_ = ctx.createGain(); this.duck_.gain.value = 1; this.duck_.connect(out);
     const made = {};
     for (const [name, src] of Object.entries(files)) {
@@ -745,6 +744,8 @@ const Music = {
     const g = this.gains[name];
     g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(.75, t + fade);
     if (el._direct) el.volume = .6;
+    if (!this.started[name] && this.startAt[name]) { try { el.currentTime = this.startAt[name]; } catch (e) {} }
+    this.started[name] = true;
     el.play().catch(() => {});
   },
   duck(level, ramp = .6, holdSec = 0) {
@@ -952,7 +953,6 @@ function boot() {
   } else { go('s-start'); Track.send(`👀 Đã mở link trên ${Track.device}${Track.visit > 1 ? ' (mở lại)' : ''}`); }
 }
 
-if (CONFIG.music) document.querySelectorAll('.js-credit').forEach(el => el.remove());
 $('#startBtn').onclick = () => {
   Sound.init(); Sound.click(); Sound.startBg(); vib(15);
   $('#musicBtn').classList.add('show');
