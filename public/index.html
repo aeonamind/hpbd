@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b0820">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
 <title>/*__TITLE__*/</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,9 +86,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .scene{
   position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);
-  text-align:center;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s;
+  text-align:center;opacity:0;visibility:hidden;transform:scale(1.04);
+  transition:opacity .8s ease,transform .8s ease,visibility 0s linear .8s;
 }
-.scene.active{opacity:1;visibility:visible;transition:opacity .9s ease .25s,visibility 0s}
+.scene.active{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease .25s,transform 1.1s cubic-bezier(.2,.8,.2,1) .25s,visibility 0s}
 
 .script{font-family:'Dancing Script',cursive;font-weight:700}
 h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
@@ -132,6 +134,11 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 #introLines{max-width:440px;min-height:50dvh;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .line{font-size:clamp(19px,5.4vw,24px);line-height:1.5;font-weight:300;margin:0;opacity:0;transform:translateY(14px);filter:blur(4px);transition:opacity 1.2s,transform 1.2s,filter 1.2s}
 .line.show{opacity:1;transform:none;filter:none}
+.line .w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(5px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1),filter .7s;transition-delay:calc(var(--i) * 75ms)}
+.line.show .w{opacity:1;transform:none;filter:none}
+#introDots{position:absolute;top:calc(env(safe-area-inset-top) + 26px);display:flex;gap:7px}
+#introDots i{width:7px;height:7px;border-radius:50%;background:var(--glassLine);transition:background .5s,transform .5s}
+#introDots i.on{background:var(--pink);transform:scale(1.25)}
 .line.dim{opacity:.4}
 .tap-hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 20px);font-size:12px;color:var(--muted);opacity:.6}
 
@@ -159,7 +166,9 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .c:nth-child(3n) .flame::before{animation-duration:.23s}
 .c:nth-child(4n) .flame::before{animation-duration:.15s}
 @keyframes flicker{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
-.c.out .flame{opacity:0;transform:scale(.2)}
+.c.out .flame,.c.unlit .flame{opacity:0;transform:scale(.2)}
+.c.lighting .flame{animation:ignite .45s ease-out}
+@keyframes ignite{0%{transform:scale(.2);opacity:0}40%{transform:scale(1.35,1.5);opacity:1}100%{transform:none}}
 .smoke{position:absolute;bottom:44px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(220,220,235,.5);opacity:0;filter:blur(2px)}
 .c.out .smoke{animation:smoke 1.8s ease-out forwards}
 @keyframes smoke{0%{opacity:.8;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(6px,-60px) scale(3.5)}}
@@ -201,14 +210,13 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 /* ---------- wishes ---------- */
 .deck{position:relative;width:min(320px,84vw);height:min(400px,54dvh);margin:16px auto 10px;touch-action:none}
 .card{position:absolute;inset:0;border-radius:24px;padding:30px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  background:linear-gradient(160deg,hsl(var(--h),92%,88%),hsl(calc(var(--h) + 35),85%,78%));color:var(--cardInk);
-  box-shadow:0 18px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.7);
+  perspective:1100px;color:var(--cardInk);
   transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform;cursor:grab}
 .card.drag{transition:none}
 .card .num{font-family:'Dancing Script',cursive;font-weight:700;font-size:70px;line-height:1;color:#fff;text-shadow:0 3px 14px rgba(var(--rule),.4);margin-bottom:14px}
 .card p{font-size:clamp(18px,5vw,21px);line-height:1.55;font-weight:500;margin:0}
 .card .hint{position:absolute;bottom:16px;font-size:12px;opacity:.55}
-.card.last{background:linear-gradient(160deg,var(--last1),var(--last2));color:#fff}
+
 .card.last .num{text-shadow:0 0 20px rgba(255,255,255,.7)}
 #wishCount{font-size:13px;color:var(--muted);letter-spacing:.1em}
 
@@ -245,11 +253,69 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 #finalMsg{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:3}
 #finalMsg h1{font-size:clamp(32px,9.5vw,50px)}
 #finalText{white-space:pre-line;font-size:16px;line-height:1.75;color:var(--ink);font-weight:300;margin:6px auto 10px;max-width:440px}
+
+/* ---------- lights off / number balloons ---------- */
+#dim{position:fixed;inset:0;z-index:40;background:#05040c;opacity:0;pointer-events:none;transition:opacity .9s ease}
+#dim.on{opacity:.88}
+#dim.flash{transition:opacity .25s ease}
+#balloons{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden} /* behind the scene content */
+.nb{position:absolute;bottom:-200px;font:800 118px/1 'Be Vietnam Pro',sans-serif;
+  background:linear-gradient(135deg,#fff 0%,var(--c) 22%,var(--c) 60%,rgba(0,0,0,.25) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 10px var(--shadow));animation:nbRise 3.4s cubic-bezier(.2,.75,.3,1) forwards,nbBob 3.2s ease-in-out 3.4s infinite}
+.nb::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:140px;background:linear-gradient(var(--glassLine),transparent);transform:translateX(-50%)}
+@keyframes nbRise{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(calc(-1 * var(--y))) rotate(var(--r))}}
+@keyframes nbBob{0%,100%{transform:translateY(calc(-1 * var(--y))) rotate(var(--r))}50%{transform:translateY(calc(-1 * var(--y) - 14px)) rotate(calc(var(--r) * -1))}}
+.nb.gone{opacity:0;transition:opacity .8s}
+
+/* ---------- gift box ---------- */
+.gift{position:relative;width:210px;height:230px;margin:34px auto 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift-rays{position:absolute;left:50%;top:55%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(var(--star),.55) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);
+  opacity:0;transform:scale(.2);transition:opacity .8s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.gift.open .gift-rays{opacity:1;transform:scale(1);animation:spin 14s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.gift-box{position:absolute;left:14px;right:14px;bottom:0;height:140px;border-radius:10px;
+  background:linear-gradient(90deg,transparent 42%,var(--seal1) 42% 58%,transparent 58%),linear-gradient(160deg,var(--env2),var(--env1));
+  box-shadow:inset 0 -14px 24px rgba(0,0,0,.12),0 18px 34px var(--shadow)}
+.gift-lid{position:absolute;left:0;right:0;bottom:130px;height:44px;border-radius:10px;z-index:2;
+  background:linear-gradient(90deg,transparent 41%,var(--seal1) 41% 59%,transparent 59%),linear-gradient(160deg,var(--env2),var(--env3));
+  box-shadow:0 6px 12px rgba(0,0,0,.15);transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .9s}
+.gift-bow{position:absolute;left:50%;top:-34px;width:0;height:0}
+.gift-bow i{position:absolute;top:0;width:46px;height:34px;border:9px solid var(--seal1);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-sizing:border-box}
+.gift-bow i:first-child{right:-4px;transform:rotate(-24deg)}
+.gift-bow i:last-child{left:-4px;transform:rotate(24deg)}
+.gift.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+.gift.shake2{animation:shake2 .7s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px) rotate(-1deg)}20%,80%{transform:translateX(4px) rotate(2deg)}30%,50%,70%{transform:translateX(-7px) rotate(-4deg)}40%,60%{transform:translateX(7px) rotate(4deg)}}
+@keyframes shake2{10%,90%{transform:translateY(-3px) rotate(-2deg)}20%,80%{transform:translateY(-10px) rotate(4deg)}30%,50%,70%{transform:translateY(-16px) rotate(-7deg) scale(1.04)}40%,60%{transform:translateY(-16px) rotate(7deg) scale(1.04)}}
+.gift.open .gift-lid{transform:translate(-70px,-190px) rotate(-38deg);opacity:0}
+.gift.open .gift-box{animation:boxPop .5s ease-out}
+@keyframes boxPop{40%{transform:scale(1.08,.92)}100%{transform:none}}
+#giftHint{min-height:24px}
+
+/* ---------- wish cards: 3D flip ---------- */
+.card .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.card.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:24px;padding:30px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 18px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.7)}
+.face.front{background:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,hsl(var(--h),85%,72%),hsl(calc(var(--h) + 40),80%,62%));color:#fff}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,hsl(var(--h),92%,92%),hsl(calc(var(--h) + 35),85%,82%));color:var(--cardInk)}
+.face .icon{font-size:78px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18));animation:bob 3s ease-in-out infinite}
+.face.front .num{font-size:44px;margin:14px 0 0;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.face.front .hint{opacity:.9;color:#fff;font-weight:500}
+.card.last .face.front{background:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,var(--last1),var(--last2))}
+.card.last .face.back{background:linear-gradient(160deg,var(--last1),var(--last2));color:#fff}
+.face.back .num{font-size:40px;margin-bottom:10px;color:var(--rose);text-shadow:none}
+.card.last .face.back .num{color:#fff}
+.credit{font-size:10.5px;color:var(--muted);opacity:.7;margin-top:10px}
+.credit a{color:inherit}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
 <div id="floaters"></div>
+<div id="balloons"></div>
+<div id="dim"></div>
 <canvas id="fx"></canvas>
 <button id="musicBtn" aria-label="Bật/tắt nhạc">♪</button>
 
@@ -273,10 +339,12 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <h1 class="script js-name"></h1>
   <button class="btn pulse" id="startBtn" style="margin-top:26px">Mở quà nhé 🎁</button>
   <p class="tiny">🔊 Bật âm thanh lên để trọn vẹn hơn nha</p>
+  <p class="credit js-credit">Nhạc: “Wholesome”, “Carefree” — Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · CC BY 4.0</p>
 </section>
 
 <!-- INTRO -->
 <section class="scene" id="s-intro">
+  <div id="introDots"></div>
   <div id="introLines"></div>
   <button class="btn reveal" id="introNext">Tiếp tục ›</button>
   <div class="tap-hint" id="introTap">chạm để đi nhanh hơn</div>
@@ -284,14 +352,17 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 
 <!-- CAKE -->
 <section class="scene" id="s-cake">
-  <h1 class="script" id="cakeTitle">Ước một điều đi nào...</h1>
-  <p class="sub" id="cakeSub">Nhắm mắt lại, ước thật thầm, rồi thổi nến nhé 🕯️</p>
+  <h1 class="script" id="cakeTitle">Thắp nến lên nào...</h1>
+  <p class="sub" id="cakeSub">Chạm vào từng cây nến, hoặc bấm nút để thắp hết 🕯️</p>
   <div class="cake" id="cake">
     <div class="plate"></div>
     <div class="base"><div class="cake-name js-name"></div></div>
     <div id="candles"></div>
   </div>
-  <div class="controls" id="cakeControls">
+  <div class="controls" id="lightControls">
+    <button class="btn pulse" id="lightBtn">🔥 Thắp nến</button>
+  </div>
+  <div class="controls hidden" id="cakeControls">
     <div>
       <button class="btn" id="micBtn">🎤 Thổi thật vào mic</button>
       <button class="btn ghost" id="tapBlowBtn">Chạm để thổi 🌬️</button>
@@ -300,6 +371,17 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
     <div id="cakeStatus">Mẹo: chạm vào từng ngọn nến cũng được đó</div>
   </div>
   <button class="btn reveal pulse" id="cakeNext">Có quà nè 🎁</button>
+</section>
+
+<!-- GIFT -->
+<section class="scene" id="s-gift">
+  <h1 class="script" style="font-size:clamp(34px,10vw,50px)">Quà của em nè</h1>
+  <p class="sub" id="giftHint">Chạm vào hộp quà để mở nhé 🎁</p>
+  <div class="gift" id="gift">
+    <div class="gift-rays"></div>
+    <div class="gift-lid"><div class="gift-bow"><i></i><i></i></div></div>
+    <div class="gift-box"></div>
+  </div>
 </section>
 
 <!-- LETTER -->
@@ -351,6 +433,7 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <div id="finalMsg" class="reveal">
     <h1 class="script" id="finalTitle"></h1>
     <p id="finalText"></p>
+    <p class="credit js-credit">Nhạc: Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
     <button class="btn ghost" id="replayBtn">↺ Xem lại từ đầu</button>
   </div>
 </section>
@@ -396,7 +479,7 @@ const Track = (() => {
   }
   function mark(key, msg) { if (done[key]) return; done[key] = true; send(msg); }
   function summary() {
-    const steps = [['start', 'Mở'], ['intro', 'Mở đầu'], ['cake', 'Nến'], ['letter', 'Thư'], ['wishes', `Điều chúc ${Math.min(idx, CONFIG.wishes.length)}/${CONFIG.wishes.length}`]];
+    const steps = [['start', 'Mở'], ['intro', 'Mở đầu'], ['cake', 'Nến'], ['gift', 'Quà'], ['letter', 'Thư'], ['wishes', `Điều chúc ${Math.min(idx, CONFIG.wishes.length)}/${CONFIG.wishes.length}`]];
     if (CONFIG.photos.length) steps.push(['photos', 'Ảnh' + (extra.lightbox ? ` (phóng to ${extra.lightbox})` : '')]);
     steps.push(['final', `Sao ${taps}/${N}`]);
     const line = steps.map(([k, l]) => (done[k] ? '✅' : '⬜') + l).join('  ');
@@ -411,95 +494,201 @@ const Track = (() => {
   return { send, mark, extra, device, visit };
 })();
 
-/* ---------------- Sound ---------------- */
+/* ---------------- Sound: music tracks + synthesized effects ---------------- */
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 const Sound = {
-  ctx: null, bus: null, master: null, muted: false, el: null, bgTimer: null, songEnd: 0, started: false,
+  ctx: null, master: null, bus: null, fx: null, muted: false, started: false, songEnd: 0,
+  noiseBuf: null, plucks: {}, music: null,
   init() {
-    if (CONFIG.music && !this.el) { this.el = new Audio(CONFIG.music); this.el.loop = true; this.el.volume = .75; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (this.ctx) { this.ctx.resume(); return; }
     const ctx = this.ctx = new AC();
     this.master = ctx.createGain(); this.master.gain.value = .9; this.master.connect(ctx.destination);
+    // tonal bus with a soft echo for a dreamy feel
     this.bus = ctx.createGain(); this.bus.connect(this.master);
-    // simple echo-reverb for a dreamy music-box feel
     const d = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain();
-    d.delayTime.value = .27; fb.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2400; wet.gain.value = .35;
+    d.delayTime.value = .23; fb.gain.value = .28; lp.type = 'lowpass'; lp.frequency.value = 2600; wet.gain.value = .28;
     this.bus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(this.master);
+    this.fx = ctx.createGain(); this.fx.gain.value = .9; this.fx.connect(this.master);
+    const n = ctx.sampleRate * 2, nb = this.noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < n; i++) nd[i] = Math.random() * 2 - 1;
+    this.music = Music.attach(ctx, this.master);
   },
+  now(t) { return Math.max(t || 0, this.ctx.currentTime + .005); },
   f: m => 440 * Math.pow(2, (m - 69) / 12),
-  tone(m, t, dur = 1.4, vol = .16, type = 'sine') {
-    if (!this.ctx) return;
-    const ctx = this.ctx; t = Math.max(t || 0, ctx.currentTime + .01);
-    const g = ctx.createGain();
+  env(g, t, a, peak, dur) {
     g.gain.setValueAtTime(.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + .008);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
     g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    g.connect(this.bus);
-    const o1 = ctx.createOscillator(); o1.type = type; o1.frequency.value = this.f(m); o1.connect(g);
-    const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = this.f(m) * 4.02;
-    const g2 = ctx.createGain(); g2.gain.setValueAtTime(.18, t); g2.gain.exponentialRampToValueAtTime(.001, t + .25);
-    o2.connect(g2); g2.connect(g);
-    o1.start(t); o2.start(t); o1.stop(t + dur + .05); o2.stop(t + dur + .05);
   },
-  startBg() {
-    this.started = true;
-    if (this.el) { this.el.play().catch(() => {}); return; }
-    if (!this.ctx || this.bgTimer) return;
-    const chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];
-    let bar = 0;
-    const tick = () => {
-      const now = this.ctx.currentTime;
-      if (now > this.songEnd) {
-        const ch = chords[bar % 4], step = .62;
-        this.tone(ch[0] - 12, now + .05, 3, .05, 'triangle');
-        const order = [0, 1, 2, 3, 2, 1];
-        order.forEach((k, i) => { if (i < 4 || Math.random() < .6) this.tone(ch[k] + 12, now + .05 + i * step * .66, 2.2, .045); });
-        if (Math.random() < .5) this.tone(ch[Math.random() * 4 | 0] + 24, now + .05 + 2 * step, 2.6, .03);
-        bar++;
-      }
-      this.bgTimer = setTimeout(tick, 2480);
-    };
-    tick();
+  // filtered noise burst: the base of every "real world" sound here
+  noise(t, dur, { type = 'bandpass', f = 1200, f2 = 0, q = 1, gain = .2, a = .005, pan = 0, out } = {}) {
+    if (!this.ctx) return;
+    const ctx = this.ctx; t = this.now(t);
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t);
+    if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain(); this.env(g, t, a, gain, dur);
+    let node = g;
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+    src.connect(fl); fl.connect(g); node.connect(out || this.fx);
+    src.start(t, Math.random() * 1.5); src.stop(t + dur + .05);
   },
+  osc(t, dur, { f = 440, f2 = 0, type = 'sine', gain = .2, a = .005, out } = {}) {
+    if (!this.ctx) return;
+    const ctx = this.ctx; t = this.now(t);
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = ctx.createGain(); this.env(g, t, a, gain, dur);
+    o.connect(g); g.connect(out || this.fx); o.start(t); o.stop(t + dur + .05);
+  },
+  // FM bell / glockenspiel
+  bell(m, t, vol = .12, dur = 2.2) {
+    if (!this.ctx) return;
+    const ctx = this.ctx; t = this.now(t);
+    const fr = this.f(m), c = ctx.createOscillator(), mo = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    c.frequency.value = fr; mo.frequency.value = fr * 3.5;
+    mg.gain.setValueAtTime(fr * 2.2, t); mg.gain.exponentialRampToValueAtTime(fr * .05, t + dur * .6);
+    mo.connect(mg); mg.connect(c.frequency);
+    this.env(g, t, .004, vol, dur);
+    c.connect(g); g.connect(this.bus);
+    c.start(t); mo.start(t); c.stop(t + dur + .05); mo.stop(t + dur + .05);
+  },
+  // Karplus-Strong plucked string (ukulele-ish), buffers cached per note
+  pluck(m, t, vol = .2) {
+    if (!this.ctx) return;
+    const ctx = this.ctx; t = this.now(t);
+    let buf = this.plucks[m];
+    if (!buf) {
+      const sr = ctx.sampleRate, len = Math.round(sr * 1.8), P = Math.max(2, Math.round(sr / this.f(m)));
+      buf = this.plucks[m] = ctx.createBuffer(1, len, sr);
+      const d = buf.getChannelData(0), ring = new Float32Array(P);
+      for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1;
+      for (let k = 0; k < 2; k++) for (let i = 0; i < P; i++) ring[i] = (ring[i] + ring[(i + 1) % P]) * .5; // softer pick
+      let p = 0;
+      for (let i = 0; i < len; i++) { const nx = (p + 1) % P; d[i] = ring[p]; ring[p] = (ring[p] + ring[nx]) * .4985; p = nx; }
+    }
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; g.gain.value = vol * 2.2; src.connect(g); g.connect(this.bus); src.start(t);
+  },
+  // ---- effects ----
+  click() { this.osc(0, .07, { f: 720, f2: 380, gain: .07 }); },
+  strike() { // match: scratch + ignition
+    if (!this.ctx) return; const t = this.now();
+    for (let i = 0; i < 4; i++) this.noise(t + i * .035, .05, { f: 2600 + Math.random() * 1500, q: 1.5, gain: .25 });
+    this.noise(t + .16, .6, { type: 'lowpass', f: 500, f2: 2400, q: .6, gain: .28, a: .06 });
+  },
+  ignite(i = 0) { // a single candle catching fire
+    const t = this.now();
+    this.noise(t, .16, { f: 1400 + i * 40, q: .8, gain: .07, a: .01 });
+    this.bell(84 + [0, 2, 4, 7, 9][i % 5], t + .02, .03, .9);
+  },
+  blow() { this.noise(0, 1.1, { type: 'lowpass', f: 500, f2: 1800, q: .5, gain: .5, a: .12 }); },
+  puff() { this.noise(0, .1, { type: 'highpass', f: 1800, gain: .05 }); },
+  popper(pan = 0) { // party popper: crack + thump + confetti rustle
+    if (!this.ctx) return; const t = this.now();
+    this.noise(t, .05, { type: 'highpass', f: 1200, gain: .9, a: .001, pan });
+    this.osc(t, .18, { f: 160, f2: 45, gain: .5, a: .002 });
+    for (let i = 0; i < 18; i++) this.noise(t + .05 + Math.random() * 1.1, .04 + Math.random() * .05, { f: 5000 + Math.random() * 3000, q: .8, gain: .05 + Math.random() * .05, pan: pan * .6 });
+  },
+  boom(pan = 0) { // firework: low boom + crackle tail
+    if (!this.ctx) return; const t = this.now();
+    this.osc(t, 1.1, { f: 95, f2: 32, gain: .35, a: .003 });
+    this.noise(t, .9, { type: 'lowpass', f: 700, f2: 120, gain: .3, a: .003, pan });
+    for (let i = 0; i < 16; i++) this.noise(t + .25 + Math.random() * 1.2, .012, { type: 'highpass', f: 3500, gain: .03 + Math.random() * .06, a: .001, pan: pan + (Math.random() - .5) * .6 });
+  },
+  launch(pan = 0) { this.osc(0, .7, { f: 500, f2: 1700, gain: .02, a: .05 }); this.noise(0, .6, { f: 2500, f2: 5000, q: 2, gain: .04, a: .1, pan }); },
+  paper() { // envelope / paper crinkle
+    if (!this.ctx) return; const t = this.now();
+    for (let i = 0; i < 14; i++) this.noise(t + Math.random() * .7, .02 + Math.random() * .05, { f: 2500 + Math.random() * 2500, q: 2, gain: .08 + Math.random() * .12 });
+  },
+  flip() { this.noise(0, .22, { f: 900, f2: 3800, q: 1.2, gain: .16, a: .02 }); this.noise(.18, .02, { type: 'highpass', f: 3000, gain: .06 }); },
+  rattle(k = 1) { // gift box shake
+    if (!this.ctx) return; const t = this.now();
+    for (let i = 0; i < 6 + k * 3; i++) {
+      const tt = t + i * .06 + Math.random() * .03;
+      this.osc(tt, .06, { f: 150 + Math.random() * 90, f2: 70, gain: .18 + k * .05, a: .002 });
+      this.noise(tt, .04, { type: 'lowpass', f: 900, gain: .12, a: .002 });
+    }
+  },
+  sparkle() { const t = this.now(); [0, 4, 7, 12, 16, 19].forEach((n, i) => this.bell(79 + n, t + i * .07, .07, 1.6)); },
+  starNote(i) { const pent = [0, 2, 4, 7, 9], k = i % 10; this.bell(79 + 12 * Math.floor(k / 5) + pent[k % 5], 0, .11, 2.4); },
+  tone(m, t, dur, vol) { this.bell(m, t, vol, dur); },
+  // Happy Birthday: plucked melody doubled by a bell, waltz bass and strums, soft shaker
   playBirthday() {
-    if (this.el || !this.ctx) return;
-    const B = .46, t0 = this.ctx.currentTime + .25;
+    if (!this.ctx) return;
+    const B = .5, t0 = this.ctx.currentTime + .3;
     const mel = [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],
                  [67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
     let t = t0;
-    mel.forEach(([m, b]) => { this.tone(m + 12, t, Math.max(1.2, b * B * 2.2), .15); this.tone(m, t, Math.max(1.2, b * B * 2), .05); t += b * B; });
-    const bass = [48, 43, 43, 48, 48, 41, 43, 48];
-    const up = { 48: [64, 67], 43: [62, 65], 41: [65, 69] };
-    bass.forEach((bn, i) => {
+    mel.forEach(([m, b]) => { this.pluck(m + 12, t, .22); this.bell(m + 12, t, .05, 1.4); t += b * B; });
+    const chords = [[48, [64, 67, 72]], [43, [62, 65, 71]], [43, [62, 65, 71]], [48, [64, 67, 72]], [48, [64, 67, 72]], [41, [65, 69, 72]], [43, [62, 67, 71]], [48, [64, 67, 72]]];
+    chords.forEach(([bn, ch], i) => {
       const mt = t0 + B * (1 + 3 * i);
-      this.tone(bn, mt, 1.6, .09, 'triangle');
-      if (i < 7) [1, 2].forEach(k => up[bn].forEach(n => this.tone(n, mt + k * B, .8, .035)));
+      this.pluck(bn, mt, .3);
+      if (i < 7) [1, 2].forEach(k => ch.forEach((n, j) => this.pluck(n, mt + k * B + j * .012, .07)));
+      for (let k = 0; k < 3; k++) this.noise(mt + k * B, .05, { type: 'highpass', f: 6500, gain: k ? .025 : .04 });
     });
-    this.songEnd = t + 1.5;
+    this.songEnd = t + 1.2;
+    if (this.music) this.music.duck(.22, .6, t - this.ctx.currentTime + .6);
   },
-  starNote(i) {
-    const pent = [0, 2, 4, 7, 9], k = i % 10;
-    this.tone(67 + 12 * Math.floor(k / 5) + pent[k % 5] + 12, 0, 2.2, .12);
-  },
-  whoosh() {
-    if (!this.ctx) return;
-    const ctx = this.ctx, len = ctx.sampleRate * .7, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-    const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = .6; g.gain.value = .5;
-    src.connect(bp); bp.connect(g); g.connect(this.master); src.start();
-  },
+  startBg() { this.started = true; if (this.music) this.music.play('soft'); },
   toggle() {
     this.muted = !this.muted;
-    if (this.master) this.master.gain.value = this.muted ? 0 : .9;
-    if (this.el) this.el.muted = this.muted;
+    if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : .9, this.ctx.currentTime, .05);
+    if (this.music) this.music.mute(this.muted);
     return this.muted;
   }
 };
+
+/* Music: two looping tracks routed through Web Audio so they can crossfade and duck
+   (iOS ignores <audio>.volume). CONFIG.music, if set, replaces both. */
+const Music = {
+  tracks: {}, gains: {}, cur: null, duck_: null, ctx: null,
+  attach(ctx, out) {
+    this.ctx = ctx;
+    const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/wholesome.mp3', party: 'audio/carefree.mp3' };
+    this.duck_ = ctx.createGain(); this.duck_.gain.value = 1; this.duck_.connect(out);
+    const made = {};
+    for (const [name, src] of Object.entries(files)) {
+      if (made[src]) { this.tracks[name] = made[src].el; this.gains[name] = made[src].g; continue; }
+      const el = new Audio(src); el.loop = true; el.preload = 'auto'; el.crossOrigin = 'anonymous';
+      const g = ctx.createGain(); g.gain.value = 0;
+      try { ctx.createMediaElementSource(el).connect(g); g.connect(this.duck_); } catch (e) { el._direct = true; }
+      // unlock the element inside the user gesture (iOS), then stop it again
+      el.play().then(() => { if (this.cur !== name) el.pause(); }).catch(() => {});
+      this.tracks[name] = el; this.gains[name] = g; made[src] = { el, g };
+    }
+    return this;
+  },
+  play(name, fade = 2.5) {
+    const el = this.tracks[name]; if (!el || this.cur === name) return;
+    const t = this.ctx.currentTime, prev = this.cur;
+    this.cur = name;
+    if (prev && this.tracks[prev] !== el) {
+      const pg = this.gains[prev], pe = this.tracks[prev];
+      pg.gain.cancelScheduledValues(t); pg.gain.setValueAtTime(pg.gain.value, t); pg.gain.linearRampToValueAtTime(0, t + fade);
+      setTimeout(() => { if (this.cur !== prev) pe.pause(); }, fade * 1000 + 100);
+    }
+    const g = this.gains[name];
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(.75, t + fade);
+    if (el._direct) el.volume = .6;
+    el.play().catch(() => {});
+  },
+  duck(level, ramp = .6, holdSec = 0) {
+    if (!this.duck_) return;
+    const t = this.ctx.currentTime, g = this.duck_.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level, t + ramp);
+    if (holdSec) { g.setValueAtTime(level, t + holdSec); g.linearRampToValueAtTime(1, t + holdSec + 1.5); }
+  },
+  mute(m) { for (const el of Object.values(this.tracks)) if (el._direct) el.muted = m; },
+  pauseAll() { for (const el of Object.values(this.tracks)) el.pause(); },
+  resume() { const el = this.tracks[this.cur]; if (el) el.play().catch(() => {}); }
+};
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { Sound.ctx && Sound.ctx.suspend(); Sound.el && Sound.el.pause(); }
-  else if (Sound.started) { Sound.ctx && Sound.ctx.resume(); Sound.el && Sound.el.play().catch(() => {}); }
+  if (document.hidden) { Sound.ctx && Sound.ctx.suspend(); Music.pauseAll(); }
+  else if (Sound.started) { Sound.ctx && Sound.ctx.resume(); Music.resume(); }
 });
 
 /* ---------------- Sky background ---------------- */
@@ -569,7 +758,8 @@ const FX = (() => {
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i]; p.life++;
       if (p.type === 'conf') {
-        p.vy = Math.min(p.vy + .05, 3.2); p.vx *= .99;
+        if (p.shot) { p.vx *= .955; p.vy = Math.min(p.vy * .955 + .16, 3.2); if (p.vy > 2) p.shot = false; }
+        else { p.vy = Math.min(p.vy + .05, 3.2); p.vx *= .99; }
         p.x += p.vx + Math.sin(p.life * .05 + p.ph) * .7; p.y += p.vy; p.rot += p.vr;
         c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
         c.globalAlpha = Math.max(0, Math.min(1, (p.max - p.life) / 40));
@@ -580,7 +770,7 @@ const FX = (() => {
         p.vy += .12; p.x += p.vx; p.y += p.vy;
         c.globalAlpha = 1; c.fillStyle = T.light ? colors[0] : '#ffe9b0';
         for (let k = 0; k < 4; k++) { c.globalAlpha = 1 - k * .25; c.beginPath(); c.arc(p.x - p.vx * k * 1.5, p.y - p.vy * k * 1.5, 2 - k * .4, 0, 6.283); c.fill(); }
-        if (p.vy >= -.5) { parts.splice(i, 1); burst(p.x, p.y, 80); continue; }
+        if (p.vy >= -.5) { parts.splice(i, 1); burst(p.x, p.y, 80); Sound.boom(panOf(p.x)); continue; }
       } else {
         p.vx *= .975; p.vy = p.vy * .975 + .045; p.x += p.vx; p.y += p.vy;
         const a = 1 - p.life / p.max;
@@ -594,15 +784,25 @@ const FX = (() => {
     if (parts.length) requestAnimationFrame(loop); else { running = false; c.clearRect(0, 0, W, H); }
   }
   function kick() { if (!running) { running = true; requestAnimationFrame(loop); } }
+  const panOf = x => Math.max(-.8, Math.min(.8, x / W * 2 - 1));
   return {
     resize, burst,
     confetti(n = 160) {
       for (let i = 0; i < n; i++) parts.push({ type: 'conf', x: Math.random() * W, y: rand(-H * .5, -10), vx: rand(-1, 1), vy: rand(1, 3), rot: Math.random() * 6, vr: rand(-.15, .15), ph: Math.random() * 6, size: rand(7, 12), life: 0, max: 600, color: pick() });
       kick();
     },
+    cannon(x, y, ang, n = 90) {
+      for (let i = 0; i < n; i++) {
+        const a = ang + rand(-.32, .32), sp = rand(9, 19);
+        parts.push({ type: 'conf', shot: true, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: rand(-.25, .25), ph: Math.random() * 6, size: rand(7, 12), life: 0, max: 520, color: pick() });
+      }
+      kick();
+    },
     rocket() {
       const ty = rand(H * .12, H * .42);
-      parts.push({ type: 'rocket', x: rand(W * .15, W * .85), y: H + 10, vx: rand(-.6, .6), vy: -Math.sqrt(2 * .12 * (H + 10 - ty)), life: 0, max: 400 });
+      const x = rand(W * .15, W * .85);
+      parts.push({ type: 'rocket', x, y: H + 10, vx: rand(-.6, .6), vy: -Math.sqrt(2 * .12 * (H + 10 - ty)), life: 0, max: 400 });
+      Sound.launch(panOf(x));
       kick();
     },
     show(ms = 4000, every = 420) {
@@ -658,8 +858,9 @@ function boot() {
   } else { go('s-start'); Track.send(`👀 Đã mở link trên ${Track.device}${Track.visit > 1 ? ' (mở lại)' : ''}`); }
 }
 
+if (CONFIG.music) document.querySelectorAll('.js-credit').forEach(el => el.remove());
 $('#startBtn').onclick = () => {
-  Sound.init(); Sound.startBg();
+  Sound.init(); Sound.click(); Sound.startBg(); vib(15);
   $('#musicBtn').classList.add('show');
   Track.mark('start', '💌 Bấm "Mở quà nhé" — bắt đầu xem');
   go('s-intro');
@@ -670,10 +871,17 @@ $('#musicBtn').onclick = () => { const m = Sound.toggle(); $('#musicBtn').classL
 enter['s-intro'] = async () => {
   const box = $('#introLines'); box.innerHTML = '';
   const lines = CONFIG.intro.map(fill);
+  const dots = $('#introDots'); dots.innerHTML = lines.map(() => '<i></i>').join('');
   for (let i = 0; i < lines.length; i++) {
     [...box.children].forEach(el => el.classList.add('dim'));
     if (box.children.length >= 4) box.firstElementChild.remove();
-    const p = document.createElement('p'); p.className = 'line'; p.textContent = lines[i];
+    const p = document.createElement('p'); p.className = 'line';
+    lines[i].split(' ').forEach((w, k) => {
+      if (k) p.appendChild(document.createTextNode(' '));
+      const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', k); sp.textContent = w; p.appendChild(sp);
+    });
+    dots.children[i].classList.add('on');
+    Sound.bell(76 + [0, 4, 7, 12, 7, 4][i % 6], 0, .035, 1.6);
     box.appendChild(p);
     await sleep(50); p.classList.add('show');
     await wait(1600 + lines[i].length * 38);
@@ -682,10 +890,10 @@ enter['s-intro'] = async () => {
   $('#introNext').classList.add('show');
 };
 $('#s-intro').addEventListener('click', e => { if (e.target.id !== 'introNext' && skipWait) skipWait(); });
-$('#introNext').onclick = () => { Track.mark('intro', '✨ Xem xong phần mở đầu'); go('s-cake'); };
+$('#introNext').onclick = () => { Sound.click(); Track.mark('intro', '✨ Xem xong phần mở đầu'); go('s-cake'); };
 
 /* ---------------- Cake ---------------- */
-let lit = 0, celebrated = false, blowHow = 'chạm vào nến';
+let lit = 0, celebrated = false, blowHow = 'chạm vào nến', lighted = 0, lightingAll = false;
 function buildCandles() {
   const box = $('#candles'); box.innerHTML = '';
   const back = Math.ceil(N / 2), front = N - back;
@@ -694,10 +902,10 @@ function buildCandles() {
       const x = count === 1 ? 50 : x0 + (x1 - x0) * i / (count - 1);
       const u = (x - 50) / ((x1 - x0) / 2 || 1);
       const y = yf(u);
-      const c = document.createElement('div'); c.className = 'c';
+      const c = document.createElement('div'); c.className = 'c unlit';
       c.innerHTML = '<div class="stick"></div><div class="flame"></div><div class="smoke"></div>';
       c.style.left = x + '%'; c.style.top = (y - 66) + 'px'; c.style.zIndex = Math.round(y);
-      c.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); blowOut(c); });
+      c.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); c.classList.contains('unlit') ? lightCandle(c) : blowOut(c); });
       box.appendChild(c);
     }
   };
@@ -705,9 +913,30 @@ function buildCandles() {
   place(front, 22, 78, u => 110 + 6 * (1 - u * u));
   lit = N;
 }
+function lightCandle(c) {
+  if (!c.classList.contains('unlit')) return;
+  c.classList.remove('unlit'); c.classList.add('lighting'); setTimeout(() => c.classList.remove('lighting'), 500);
+  Sound.ignite(lighted); vib(8);
+  if (++lighted === N) candlesReady();
+}
+function candlesReady() {
+  $('#lightControls').classList.add('hidden');
+  $('#cakeControls').classList.remove('hidden');
+  $('#cakeTitle').textContent = 'Ước một điều đi nào...';
+  $('#cakeSub').textContent = 'Nhắm mắt lại, ước thật thầm, rồi thổi nến nhé 🕯️';
+  Sound.sparkle();
+}
+$('#lightBtn').onclick = async () => {
+  if (lightingAll) return; lightingAll = true;
+  Sound.init(); Sound.strike(); vib(20);
+  $('#lightBtn').classList.remove('pulse'); $('#lightBtn').disabled = true;
+  await sleep(450);
+  const left = [...document.querySelectorAll('.c.unlit')].sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left));
+  for (const c of left) { lightCandle(c); await sleep(110); }
+};
 function blowOut(c) {
-  if (c.classList.contains('out')) return;
-  c.classList.add('out'); lit--;
+  if (c.classList.contains('out') || c.classList.contains('unlit')) return;
+  c.classList.add('out'); lit--; Sound.puff();
   if (lit <= 0) celebrate();
 }
 function blowSome(k) {
@@ -719,19 +948,44 @@ async function celebrate() {
   stopMic();
   $('#cake').classList.add('dark');
   $('#cakeControls').classList.add('hidden');
-  await sleep(700);
-  $('#cakeTitle').innerHTML = '';
+  Track.mark('cake', `🎂 Đã thổi tắt ${N} ngọn nến (${blowHow})`);
+  // lights off for a moment while the smoke rises...
+  Music.duck(0, .8);
+  $('#dim').classList.add('on'); vib(30);
+  await sleep(1700);
   $('#cakeTitle').textContent = `Chúc mừng sinh nhật ${N} tuổi!`;
   $('#cakeSub').textContent = `Điều ước của ${CONFIG.herName} nhất định sẽ thành sự thật ✨`;
-  Track.mark('cake', `🎂 Đã thổi tắt ${N} ngọn nến (${blowHow})`);
-  Sound.playBirthday();
-  FX.confetti(180); FX.show(5000);
-  await sleep(3200);
+  // ...then lights on with a bang
+  $('#dim').classList.add('flash'); $('#dim').classList.remove('on');
+  setTimeout(() => $('#dim').classList.remove('flash'), 400);
+  const W = innerWidth, H = innerHeight;
+  Sound.popper(-.7); FX.cannon(0, H, -Math.PI / 3.2); vib([40, 60, 40]);
+  setTimeout(() => { Sound.popper(.7); FX.cannon(W, H, -Math.PI + Math.PI / 3.2); }, 160);
+  Music.duck(1, .1);
+  Music.play('party', 1.5);
+  numberBalloons();
+  setTimeout(() => Sound.playBirthday(), 900);
+  FX.confetti(120); setTimeout(() => FX.show(5200, 520), 600);
+  await sleep(3400);
   $('#cakeNext').classList.add('show');
+}
+function numberBalloons() {
+  const box = $('#balloons'); box.innerHTML = '';
+  const digits = String(N).split(''), cols = T.confetti;
+  digits.forEach((dg, i) => {
+    const b = document.createElement('div'); b.className = 'nb'; b.textContent = dg;
+    const span = digits.length === 1 ? 0 : i / (digits.length - 1);
+    b.style.left = (digits.length === 1 ? 74 : 3 + span * 72) + '%';
+    b.style.setProperty('--c', cols[i % cols.length]);
+    b.style.setProperty('--r', (i % 2 ? 8 : -8) + 'deg');
+    b.style.setProperty('--y', (innerHeight * (.5 + (i % 2 ? -.03 : .03)) + 200) + 'px');
+    b.style.animationDelay = (i * .35) + 's, ' + (3.4 + i * .35) + 's';
+    box.appendChild(b);
+  });
 }
 $('#tapBlowBtn').onclick = () => {
   if (blowHow !== 'thổi bằng mic 🎤') blowHow = 'bấm nút thổi';
-  Sound.init(); Sound.whoosh();
+  Sound.init(); Sound.blow(); vib(25);
   const on = [...document.querySelectorAll('.c:not(.out)')].sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left));
   document.documentElement.style.setProperty('--lean', '35deg');
   on.forEach((c, i) => setTimeout(() => blowOut(c), 120 + i * 45));
@@ -777,13 +1031,41 @@ function stopMic() {
   document.documentElement.style.setProperty('--lean', '0deg');
   document.documentElement.style.setProperty('--squash', 0);
 }
-$('#cakeNext').onclick = () => go('s-letter');
+$('#cakeNext').onclick = () => {
+  Sound.click();
+  document.querySelectorAll('.nb').forEach(b => b.classList.add('gone'));
+  go('s-gift');
+};
+
+/* ---------------- Gift box ---------------- */
+let giftTaps = 0;
+$('#gift').onclick = async () => {
+  if (giftTaps >= 3) return;
+  const g = $('#gift'); giftTaps++;
+  g.classList.remove('shake', 'shake2'); void g.offsetWidth;
+  if (giftTaps < 3) {
+    g.classList.add(giftTaps === 1 ? 'shake' : 'shake2');
+    Sound.rattle(giftTaps); vib(giftTaps === 1 ? [30, 40, 30] : [50, 40, 50, 40, 50]);
+    $('#giftHint').textContent = giftTaps === 1 ? 'Hình như có gì đó bên trong... chạm thêm nữa nào' : 'Sắp mở được rồi! Một lần nữa thôi ✨';
+    return;
+  }
+  g.classList.add('open'); vib([60, 50, 120]);
+  Sound.popper(0); Sound.sparkle();
+  const r = g.getBoundingClientRect();
+  FX.burst(r.left + r.width / 2, r.top + r.height * .45, 90);
+  FX.cannon(r.left + r.width / 2, r.top + r.height * .5, -Math.PI / 2, 70);
+  $('#giftHint').textContent = 'Có một lá thư cho em nè 💌';
+  Track.mark('gift', '🎁 Mở hộp quà');
+  await sleep(2200);
+  go('s-letter');
+};
+enter['s-letter'] = () => Music.duck(.45, 2);
 
 /* ---------------- Letter ---------------- */
 let typing = false, typeSkip = false, envOpened = false, letterSkipped = false;
 $('#envelope').onclick = async () => {
   if (envOpened) return; envOpened = true;
-  Sound.tone(79, 0, 1.6, .1); Sound.tone(84, (Sound.ctx ? Sound.ctx.currentTime : 0) + .15, 1.8, .1);
+  Sound.paper(); Sound.bell(79, 0, .07, 1.8); Sound.bell(84, (Sound.ctx ? Sound.ctx.currentTime : 0) + .15, .07, 2); vib(15);
   $('#envelope').classList.add('open');
   await sleep(1900);
   $('#envWrap').classList.add('reveal'); $('#envelope').classList.add('gone');
@@ -812,7 +1094,7 @@ async function typeLetter() {
   $('#letterNext').classList.add('show');
 }
 $('#paper').addEventListener('click', () => { if (typing) typeSkip = true; });
-$('#letterNext').onclick = () => go('s-wishes');
+$('#letterNext').onclick = () => { Sound.click(); Music.duck(1, 2); go('s-wishes'); };
 
 /* ---------------- Wishes deck ---------------- */
 let idx = 0, cards = [];
@@ -820,14 +1102,20 @@ $('#wishesTitle').textContent = fill(CONFIG.wishesTitle);
 function buildDeck() {
   const deck = $('#deck'); deck.innerHTML = ''; idx = 0;
   const hues = [340, 20, 45, 280, 200, 320, 260, 10, 160, 300];
+  const icons = ['🌟', '💪', '📚', '😴', '🍰', '👯', '✨', '🎨', '✈️', '🏡', '🧘', '💯', '😊', '📸', '🚀', '🌈', '🎉'];
+  const lead = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u;
   cards = CONFIG.wishes.map((w, i) => {
-    const c = document.createElement('div');
-    c.className = 'card' + (i === CONFIG.wishes.length - 1 ? ' last' : '');
+    const c = document.createElement('div'), last = i === CONFIG.wishes.length - 1;
+    c.className = 'card' + (last ? ' last' : '');
     c.style.setProperty('--h', hues[i % hues.length]);
     c.style.zIndex = CONFIG.wishes.length - i;
-    c.innerHTML = '<div class="num"></div><p></p><div class="hint">vuốt hoặc chạm để xem tiếp ›</div>';
-    c.querySelector('.num').textContent = i + 1;
-    c.querySelector('p').textContent = fill(w);
+    c.innerHTML = '<div class="flip"><div class="face front"><div class="icon"></div><div class="num"></div><div class="hint">chạm để mở ›</div></div>'
+      + '<div class="face back"><div class="num"></div><p></p><div class="hint">chạm hoặc vuốt để xem tiếp ›</div></div></div>';
+    let text = fill(w), icon = last ? '🎉' : icons[i % (icons.length - 1)];
+    const m = text.match(lead); if (m) { icon = m[1]; text = text.slice(m[0].length); }
+    c.querySelector('.icon').textContent = icon;
+    c.querySelectorAll('.num').forEach(n => n.textContent = i + 1);
+    c.querySelector('p').textContent = text;
     c.dataset.rot = (i % 2 ? 1 : -1) * rand(1, 4);
     deck.appendChild(c); return c;
   });
@@ -847,13 +1135,13 @@ function flyOut(dir) {
   c.classList.remove('drag');
   c.style.transform = `translate(${dir * 130}vw, -40px) rotate(${dir * 28}deg)`;
   c.style.opacity = 0;
-  Sound.starNote(idx);
+  Sound.noise(0, .25, { f: 1200, f2: 300, q: .8, gain: .1, a: .01 }); Sound.starNote(idx);
   idx++;
   layoutDeck();
   if (idx >= cards.length) {
     $('#wishCount').textContent = '🎉';
     Track.mark('wishes', `🃏 Lật hết ${cards.length} điều chúc`);
-    FX.confetti(90);
+    FX.confetti(90); Sound.sparkle();
     $('#wishesNext').classList.add('show');
   }
 }
@@ -869,17 +1157,19 @@ function flyOut(dir) {
     dx = e.clientX - sx; const dy = e.clientY - sy;
     active.style.transform = `translate(${dx}px, ${dy * .3}px) rotate(${dx / 14}deg)`;
   });
+  const open = c => { c.classList.add('open'); Sound.flip(); vib(12); };
   const end = () => {
     if (!active) return;
     const c = active; active = null;
-    if (Math.abs(dx) > 80) flyOut(Math.sign(dx));
-    else if (Math.abs(dx) < 8) flyOut(1);
-    else { c.classList.remove('drag'); c.style.transform = 'none'; }
+    const opened = c.classList.contains('open');
+    if (opened && Math.abs(dx) > 80) flyOut(Math.sign(dx));
+    else if (Math.abs(dx) < 8) { if (opened) flyOut(1); else { c.classList.remove('drag'); c.style.transform = 'none'; open(c); } }
+    else { c.classList.remove('drag'); c.style.transform = 'none'; if (!opened && Math.abs(dx) > 80) open(c); }
   };
   deck.addEventListener('pointerup', end);
   deck.addEventListener('pointercancel', end);
 })();
-$('#wishesNext').onclick = () => go(CONFIG.photos.length ? 's-photos' : 's-final');
+$('#wishesNext').onclick = () => { Sound.click(); go(CONFIG.photos.length ? 's-photos' : 's-final'); };
 
 /* ---------------- Photos ---------------- */
 enter['s-photos'] = () => {
@@ -958,7 +1248,7 @@ async function formHeart() {
   path.style.transition = 'stroke-dashoffset 2.4s ease-in-out, fill 2.5s ease';
   path.style.strokeDashoffset = 0;
   await sleep(2300);
-  path.classList.add('filled');
+  path.classList.add('filled'); Sound.sparkle(); vib([30, 40, 30]);
   const age = $('#heartAge'); age.textContent = N; age.style.top = ageTop + 'px'; age.classList.add('show');
   Sound.playBirthday();
   FX.show(6000, 380); FX.confetti(140);
