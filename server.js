@@ -58,7 +58,7 @@ function buildState(env) {
 
   const config = {
     herName: str('HER_NAME', 'em'),
-    fromName: str('FROM_NAME', 'Anh'),
+    fromName: str('FROM_NAME'), // empty = no signature under the letter
     age,
     unlockAt,
     music: str('MUSIC'),
