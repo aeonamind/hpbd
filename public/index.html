@@ -1167,7 +1167,7 @@ $('#gift').onclick = async () => {
     return;
   }
   g.classList.add('open'); vib([60, 50, 120]);
-  Sound.popper(0); Sound.sparkle();
+  Sound.popper(0);
   const r = g.getBoundingClientRect();
   FX.burst(r.left + r.width / 2, r.top + r.height * .45, 90);
   FX.cannon(r.left + r.width / 2, r.top + r.height * .5, -Math.PI / 2, 70);
