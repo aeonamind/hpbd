@@ -599,7 +599,11 @@ const Track = (() => {
   let visit = 1;
   try { visit = +(localStorage.getItem('bd_visits') || 0) + 1; localStorage.setItem('bd_visits', visit); } catch (e) {}
   const ua = navigator.userAgent;
-  const device = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'máy tính Windows' : /Mac/.test(ua) ? 'Mac' : 'thiết bị khác';
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'máy tính Windows' : /Mac/.test(ua) ? 'Mac' : 'thiết bị khác';
+  // which app/browser opened the link (in-app browsers behave differently with audio and the mic)
+  const browser = /Zalo/i.test(ua) ? 'Zalo' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook/Messenger' : /Instagram/.test(ua) ? 'Instagram' : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? 'TikTok'
+    : /EdgA?\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'trình duyệt khác';
+  const device = `${os} · ${browser}`;
   const done = {}, extra = { lightbox: 0 };
   let lastSummary = '';
   const elapsed = () => { const s = Math.round((Date.now() - t0) / 1000); return s < 60 ? s + 's' : Math.floor(s / 60) + 'p' + String(s % 60).padStart(2, '0') + 's'; };
