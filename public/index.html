@@ -371,6 +371,38 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   radial-gradient(110% 70% at 30% 0%,rgba(124,58,237,.75),transparent 60%),radial-gradient(90% 70% at 90% 100%,rgba(219,39,119,.6),transparent 65%),#13111b}
 [data-theme=aurora] #heartAge{color:#f5f3ff;font-weight:300}
 [data-theme=aurora] #finalText{font-size:15.5px;color:var(--muted)}
+/* ---------- final: penguin ---------- */
+#peng{position:absolute;z-index:2;display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#peng.on{display:block}
+#peng svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 30px rgba(0,0,0,.35))}
+#pgOutline{fill:none;stroke:var(--shapeLine);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(var(--glow),.85));transition:opacity 1.2s}
+#pgOutline.gone{opacity:0}
+#pgArt{opacity:0;transform:scale(.9);transform-box:fill-box;transform-origin:50% 100%;transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.3,1.5,.5,1)}
+#peng.show #pgArt{opacity:1;transform:none}
+#pgBody{transform-box:fill-box;transform-origin:50% 100%}
+#peng.idle #pgBody{animation:pgWaddle 2.6s ease-in-out infinite}
+#peng.hop #pgBody{animation:pgHop .55s cubic-bezier(.3,.7,.4,1) 2}
+@keyframes pgWaddle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pgHop{0%{transform:scale(1.06,.92)}35%{transform:translateY(-34px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.08,.9)}100%{transform:none}}
+#pgFlipR{transform-box:fill-box;transform-origin:20% 10%}
+#peng.wave #pgFlipR{animation:pgWave .5s ease-in-out 4 alternate}
+@keyframes pgWave{from{transform:rotate(-40deg)}to{transform:rotate(-115deg)}}
+#pgFlipL{transform-box:view-box;transform-origin:36px 160px}
+#peng.show #pgFlipL{transform:rotate(14deg)}
+#pgFlipL{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+#pgBalloon{transform-box:view-box;transform-origin:-20px 90px;animation:pgSway 3.4s ease-in-out infinite}
+@keyframes pgSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+#pgEyes{transform-box:fill-box;transform-origin:50% 50%}
+#pgEyes.blink{animation:pgBlink .22s ease-in-out}
+@keyframes pgBlink{50%{transform:scaleY(.08)}}
+#pgPom{transform-box:fill-box;transform-origin:50% 100%}
+#peng.idle #pgPom{animation:pgPom 1.3s ease-in-out infinite alternate}
+@keyframes pgPom{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+#pgBubble{position:absolute;top:-15%;left:50%;padding:9px 14px;border-radius:18px;background:#fff;color:#2a2438;font:600 14px/1.25 'Be Vietnam Pro',sans-serif;white-space:nowrap;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,10px) scale(.6);transform-origin:50% 100%;transition:opacity .45s,transform .55s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+#pgBubble.show{opacity:1;transform:translate(-50%,0)}
+#pgBubble::after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#fff;transform:rotate(45deg);border-radius:2px}
+.ustar.melt{transition:transform 1.8s cubic-bezier(.6,0,.2,1),opacity 1s ease;opacity:0}
 </style>
 </head>
 <body>
@@ -489,6 +521,50 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <svg id="heartSvg"><path id="heartPath" d=""/></svg>
   <div id="ustars"></div>
   <div id="heartAge"></div>
+  <div id="peng" aria-hidden="true">
+    <svg viewBox="0 0 200 250" overflow="visible">
+      <defs>
+        <radialGradient id="pgFur" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#a3a6ae"/><stop offset=".7" stop-color="#7f838c"/><stop offset="1" stop-color="#666a73"/></radialGradient>
+        <radialGradient id="pgWhite" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e4ea"/></radialGradient>
+        <linearGradient id="pgKnit" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b9bbc2"/><stop offset="1" stop-color="#9c9fa7"/></linearGradient>
+        <pattern id="pgRib" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="#a9abb2"/><rect width="3.2" height="10" fill="#bfc1c8"/></pattern>
+      </defs>
+      <path id="pgOutline" d="M100 6 C110 6 116 13 114 22 C142 26 160 48 162 74 C171 80 173 93 168 101 C178 121 182 141 182 160 C196 168 201 186 191 197 C185 202 180 197 178 192 C176 211 166 225 150 231 C150 241 135 245 122 241 C110 237 90 237 78 241 C65 245 50 241 50 231 C34 225 24 211 22 192 C20 197 15 202 9 197 C-1 186 4 168 18 160 C18 141 22 121 32 101 C27 93 29 80 38 74 C40 48 58 26 86 22 C84 13 90 6 100 6 Z"/>
+      <g id="pgArt">
+        <g id="pgBody">
+          <ellipse cx="76" cy="236" rx="21" ry="8" fill="#6c7079"/>
+          <ellipse cx="124" cy="236" rx="21" ry="8" fill="#6c7079"/>
+          <g id="pgFlipL" class="flip-l"><ellipse cx="26" cy="182" rx="15" ry="27" transform="rotate(24 26 182)" fill="url(#pgFur)"/>
+            <path class="pg-string" d="M14 198 C4 160 -14 120 -18 88" fill="none" stroke="#e8e6f2" stroke-width="1.2"/>
+            <g id="pgBalloon"><ellipse cx="-20" cy="58" rx="26" ry="31" fill="#f472b6"/><ellipse cx="-29" cy="45" rx="7" ry="10" fill="#fff" opacity=".35"/><path d="M-24 88 L-16 88 L-20 82 Z" fill="#f472b6"/>
+              <text x="-20" y="68" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="27" fill="#fff" id="pgAge">17</text></g>
+          </g>
+          <g id="pgFlipR" class="flip-r"><ellipse cx="174" cy="182" rx="15" ry="27" transform="rotate(-24 174 182)" fill="url(#pgFur)"/></g>
+          <path d="M32 98 C20 130 18 175 26 200 C36 228 66 238 100 238 C134 238 164 228 174 200 C182 175 180 130 168 98 C150 86 50 86 32 98 Z" fill="url(#pgFur)"/>
+          <ellipse cx="100" cy="200" rx="55" ry="36" fill="url(#pgWhite)"/>
+          <path d="M47 106 C46 92 70 89 86 98 C94 102 106 102 114 98 C130 89 154 92 153 106 C157 132 146 154 100 158 C54 154 43 132 47 106 Z" fill="url(#pgWhite)"/>
+          <ellipse cx="64" cy="138" rx="9" ry="5" fill="#ffb3c4" opacity=".6"/>
+          <ellipse cx="136" cy="138" rx="9" ry="5" fill="#ffb3c4" opacity=".6"/>
+          <g id="pgEyes">
+            <circle cx="78" cy="118" r="7.5" fill="#1b2030"/><circle cx="122" cy="118" r="7.5" fill="#1b2030"/>
+            <circle cx="78" cy="118" r="5.6" fill="none" stroke="#4a6aa8" stroke-width="1.4" opacity=".8"/><circle cx="122" cy="118" r="5.6" fill="none" stroke="#4a6aa8" stroke-width="1.4" opacity=".8"/>
+            <circle cx="80.5" cy="115.5" r="2.2" fill="#fff"/><circle cx="124.5" cy="115.5" r="2.2" fill="#fff"/>
+          </g>
+          <ellipse cx="100" cy="130" rx="15" ry="10.5" fill="#70747d"/><ellipse cx="96" cy="126" rx="6" ry="3" fill="#9a9ea6" opacity=".7"/>
+          <path d="M38 150 C70 166 130 166 162 150 L164 167 C130 184 70 184 36 167 Z" fill="url(#pgKnit)"/>
+          <path d="M62 168 L86 172 L80 214 L56 210 Z" fill="url(#pgRib)"/>
+          <path d="M57 210 l-2 9 M62 211 l-1 9 M67 212 l-1 9 M72 212 l0 9 M77 213 l0 9" stroke="#a9abb2" stroke-width="2.2" stroke-linecap="round"/>
+          <g id="pgHat">
+            <path d="M38 82 C40 44 64 25 100 25 C136 25 160 44 162 82 Z" fill="url(#pgKnit)"/>
+            <path d="M60 40 C58 55 57 68 57 80 M80 29 C78 45 78 62 78 80 M100 26 L100 80 M120 29 C122 45 122 62 122 80 M140 40 C142 55 143 68 143 80" stroke="#a5a8b0" stroke-width="3" fill="none" opacity=".7"/>
+            <rect x="31" y="72" width="138" height="27" rx="13.5" fill="url(#pgRib)"/>
+            <g id="pgPom"><circle cx="100" cy="20" r="13" fill="#c9cbd1"/><circle cx="96" cy="16" r="5" fill="#e4e5ea" opacity=".8"/></g>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <div id="pgBubble">Sinh nhật vui vẻ nha! 🎉</div>
+  </div>
   <div id="finalHint">
     <p class="sub" style="font-size:17px;margin-top:30px">Chạm vào bầu trời<br>để thắp lên <b id="starGoal">17</b> ngôi sao ✨</p>
     <p class="sub" id="starCount" style="font-size:22px;font-weight:600;color:var(--gold)">0 / 17</p>
@@ -512,11 +588,11 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const N = CONFIG.age || 17;
 const THEME = document.documentElement.dataset.theme;
 const T = {
-  pastel: { light: true,  shape: 'meteor',  floaters: ['🎈', '🎈', '✦', '🎉'], seal: '★', icon: '🎉', confetti: ['#ff7a6b', '#ffc94a', '#6bc5ff', '#5cc9a7', '#ff9ecf', '#b89cff'] },
-  mint:   { light: true,  shape: 'meteor',  floaters: ['🎈', '✦', '🌿', '🎈'], seal: '★', icon: '🎉', confetti: ['#1fae95', '#ffb38a', '#3aa8de', '#ffd166', '#ff8fa3', '#7ad3bd'] },
-  navy:   { light: false, shape: 'meteor',  floaters: ['✦', '✧', '·', '✦'],   seal: '★', icon: '🎉', confetti: ['#f2c14e', '#9fd3ff', '#ffffff', '#ffdc8a', '#5b8fd1', '#f6a6b2'] },
-  aurora: { light: false, shape: 'meteor',  floaters: ['✦', '·', '✧', '·'],   seal: '✦', icon: '✨', confetti: ['#c4b5fd', '#f9a8d4', '#fdba74', '#7dd3fc', '#ffffff', '#a78bfa'] },
-  night:  { light: false, shape: 'heart', floaters: ['♥', '♥', '✦'],        seal: '♥', icon: '💌', confetti: ['#ff8fb1', '#ffd36b', '#9be7ff', '#c9a2ff', '#ffffff', '#ffb88c', '#8affc1'] },
+  pastel: { light: true,  shape: 'penguin', floaters: ['🎈', '🎈', '✦', '🎉'], seal: '★', icon: '🎉', confetti: ['#ff7a6b', '#ffc94a', '#6bc5ff', '#5cc9a7', '#ff9ecf', '#b89cff'] },
+  mint:   { light: true,  shape: 'penguin', floaters: ['🎈', '✦', '🌿', '🎈'], seal: '★', icon: '🎉', confetti: ['#1fae95', '#ffb38a', '#3aa8de', '#ffd166', '#ff8fa3', '#7ad3bd'] },
+  navy:   { light: false, shape: 'penguin', floaters: ['✦', '✧', '·', '✦'],   seal: '★', icon: '🎉', confetti: ['#f2c14e', '#9fd3ff', '#ffffff', '#ffdc8a', '#5b8fd1', '#f6a6b2'] },
+  aurora: { light: false, shape: 'penguin', floaters: ['✦', '·', '✧', '·'],   seal: '✦', icon: '✨', confetti: ['#c4b5fd', '#f9a8d4', '#fdba74', '#7dd3fc', '#ffffff', '#a78bfa'] },
+  night:  { light: false, shape: 'penguin', floaters: ['♥', '♥', '✦'],        seal: '♥', icon: '💌', confetti: ['#ff8fb1', '#ffd36b', '#9be7ff', '#c9a2ff', '#ffffff', '#ffb88c', '#8affc1'] },
 }[THEME];
 document.querySelector('.seal').textContent = T.seal;
 document.getElementById('startIcon').textContent = T.icon;
@@ -1315,8 +1391,57 @@ $('#s-final').addEventListener('pointerdown', e => {
   FX.burst(e.clientX, e.clientY, 18, T.light ? T.confetti[taps % T.confetti.length] : '#ffe9b0');
   taps++;
   $('#starCount').textContent = `${taps} / ${N}`;
-  if (taps === N) formHeart();
+  if (taps === N) (T.shape === 'penguin' ? formPenguin : formHeart)();
 });
+// Penguin finale: the stars trace its outline, the outline is drawn, the penguin appears and celebrates
+async function formPenguin() {
+  await sleep(500);
+  $('#finalHint').classList.add('fade');
+  const W = innerWidth, H = innerHeight, peng = $('#peng');
+  const ph = Math.min(H * .44, 340, (W - 90) * 1.25), pw = ph * .8;
+  const left = W / 2 - pw / 2 + pw * .06, top = H * .12;
+  Object.assign(peng.style, { left: left + 'px', top: top + 'px', width: pw + 'px', height: ph + 'px' });
+  peng.classList.add('on');
+  const outline = $('#pgOutline'), len = outline.getTotalLength(), k = pw / 200;
+  outline.style.strokeDasharray = len; outline.style.strokeDashoffset = len;
+  const pts = stars.map((_, i) => { const p = outline.getPointAtLength(len * i / N); return [left + p.x * k, top + p.y * k]; });
+  stars.forEach((st, i) => { st.classList.remove('pop'); setTimeout(() => st.style.transform = `translate(${pts[i][0]}px, ${pts[i][1]}px)`, i * 40); });
+  await sleep(2400);
+  outline.getBoundingClientRect();
+  outline.style.transition = 'stroke-dashoffset 2.2s ease-in-out, opacity 1.2s';
+  outline.style.strokeDashoffset = 0;
+  await sleep(2200);
+  // the penguin appears inside its outline; the stars melt into it
+  peng.classList.add('show'); vib([30, 40, 30]);
+  stars.forEach(st => st.classList.add('melt'));
+  FX.burst(left + pw / 2, top + ph * .45, 70);
+  await sleep(900);
+  outline.classList.add('gone');
+  blink(); await sleep(500);
+  peng.classList.add('hop'); await sleep(1150); peng.classList.remove('hop');
+  peng.classList.add('wave'); $('#pgBubble').classList.add('show');
+  FX.confetti(140); FX.show(5000, 420);
+  await sleep(1200);
+  $('#finalTitle').textContent = fill(CONFIG.finalTitle);
+  $('#finalText').textContent = fill(CONFIG.finalMessage);
+  $('#finalMsg').classList.add('show');
+  Track.mark('final', `🌟 Thắp đủ ${N} sao → chú cánh cụt + lời nhắn cuối. 🏁 ĐÃ XEM HẾT!`);
+  await sleep(1000);
+  peng.classList.remove('wave'); peng.classList.add('idle');
+  (function loop() { setTimeout(() => { blink(); loop(); }, rand(2500, 5000)); })();
+  meteorShower();
+  let pokes = 0;
+  peng.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    if (peng.classList.contains('hop')) return;
+    peng.classList.remove('idle'); peng.classList.add('hop', 'wave'); vib(15); blink();
+    FX.burst(e.clientX, e.clientY, 26);
+    if (++pokes === 1) Track.send('🐧 Chạm vào chú cánh cụt');
+    setTimeout(() => { peng.classList.remove('hop', 'wave'); peng.classList.add('idle'); }, 1150);
+  });
+}
+function blink() { const e = $('#pgEyes'); e.classList.remove('blink'); e.getBoundingClientRect(); e.classList.add('blink'); }
+$('#pgAge').textContent = N;
 async function formHeart() {
   await sleep(500);
   $('#finalHint').classList.add('fade');

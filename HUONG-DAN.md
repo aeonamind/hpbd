@@ -86,4 +86,4 @@ Trình duyệt gửi từng bước về `/api/track`, server ghi log và đẩy
 4. 💌 Phong thư mở ra, lá thư tự viết từng chữ
 5. 🃏 Thẻ điều chúc, vuốt hoặc chạm để lật
 6. 📷 Ảnh kỷ niệm (nếu có)
-7. 🌟 Chạm để thắp `AGE` ngôi sao → thành hình trái tim + lời nhắn cuối
+7. 🌟 Chạm để thắp `AGE` ngôi sao → sao vẽ thành chú cánh cụt cầm bóng số tuổi, nhún nhảy chúc mừng + lời nhắn cuối
