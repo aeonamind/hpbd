@@ -744,9 +744,18 @@ const Sound = {
   note(m, t, vol = .06, dur = 1.8) { this.bell(this.fit(m), t, vol, dur); },
   // ---- effects ----
   blow() { this.noise(0, 1.2, { type: 'lowpass', f: 350, f2: 1000, q: .4, gain: .16, a: .25 }); },
+  // "phựt" as a flame catches: a short breathy burst that rises, with a tiny low thump
+  light() {
+    if (!this.ctx) return; const t = this.now(), v = .8 + Math.random() * .4;
+    this.noise(t, .16, { f: 380 + Math.random() * 80, f2: 1500, q: .9, gain: .13 * v, a: .006 });
+    this.noise(t, .1, { type: 'lowpass', f: 260, gain: .09 * v, a: .004 });
+  },
+  // "phựt" as a flame goes out: a short burst that falls away (throttled: 17 at once would hiss)
   puff() {
-    if (!this.ctx || this.ctx.currentTime - (this.lastPuff || 0) < .16) return;
-    this.lastPuff = this.ctx.currentTime; this.noise(0, .14, { f: 800, q: .7, gain: .035, a: .01 });
+    if (!this.ctx || this.ctx.currentTime - (this.lastPuff || 0) < .11) return;
+    const t = this.lastPuff = this.now(), v = .8 + Math.random() * .4;
+    this.noise(t, .13, { f: 1300 + Math.random() * 300, f2: 320, q: 1, gain: .12 * v, a: .004 });
+    this.noise(t, .08, { type: 'lowpass', f: 300, gain: .07 * v, a: .003 });
   },
   popper(pan = 0) { // party popper: crack + thump + confetti rustle
     if (!this.ctx) return; const t = this.now();
@@ -1086,7 +1095,7 @@ function buildCandles() {
 function lightCandle(c) {
   if (!c.classList.contains('unlit')) return;
   c.classList.remove('unlit'); c.classList.add('lighting'); setTimeout(() => c.classList.remove('lighting'), 500);
-  vib(8);
+  Sound.light(); vib(8);
   lighted++;
   if (!document.querySelector('.c.unlit')) candlesReady();
 }
