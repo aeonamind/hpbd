@@ -127,11 +127,6 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 .reveal.show{opacity:1;transform:none;pointer-events:auto}
 .hidden{display:none!important}
 
-#musicBtn{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:42px;height:42px;border-radius:50%;
-  border:1px solid var(--glassLine);background:var(--glass);color:var(--ink);font-size:18px;backdrop-filter:blur(6px);
-  opacity:0;pointer-events:none;transition:opacity .6s}
-#musicBtn.show{opacity:1;pointer-events:auto}
-#musicBtn.off{opacity:.45}
 
 /* ---------- start ---------- */
 .big-icon{font-size:64px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(var(--glow),.55))}
@@ -349,7 +344,6 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 [data-theme=aurora] .btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);box-shadow:inset 0 0 0 1px var(--glassLine)}
 @keyframes pulseA{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 10px 40px rgba(167,139,250,.3)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.7),0 10px 60px rgba(196,181,253,.65)}}
 [data-theme=aurora] .btn.pulse{animation:pulseA 2.6s ease-in-out infinite}
-[data-theme=aurora] #musicBtn{background:rgba(255,255,255,.04);backdrop-filter:blur(12px)}
 [data-theme=aurora] .line{font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(22px,6.2vw,30px);line-height:1.35;letter-spacing:-.015em}
 [data-theme=aurora] #introDots i.on{background:#ede9fe;box-shadow:0 0 10px rgba(196,181,253,.8)}
 [data-theme=aurora] .count div{backdrop-filter:blur(12px)}
@@ -414,7 +408,6 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 <div id="balloons"></div>
 <div id="dim"></div>
 <canvas id="fx"></canvas>
-<button id="musicBtn" aria-label="Bật/tắt nhạc">♪</button>
 
 <!-- LOCK -->
 <section class="scene" id="s-lock">
@@ -607,7 +600,7 @@ const Track = (() => {
   try { visit = +(localStorage.getItem('bd_visits') || 0) + 1; localStorage.setItem('bd_visits', visit); } catch (e) {}
   const ua = navigator.userAgent;
   const device = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'máy tính Windows' : /Mac/.test(ua) ? 'Mac' : 'thiết bị khác';
-  const done = {}, extra = { muted: false, lightbox: 0 };
+  const done = {}, extra = { lightbox: 0 };
   let lastSummary = '';
   const elapsed = () => { const s = Math.round((Date.now() - t0) / 1000); return s < 60 ? s + 's' : Math.floor(s / 60) + 'p' + String(s % 60).padStart(2, '0') + 's'; };
   function send(msg) {
@@ -624,7 +617,7 @@ const Track = (() => {
     steps.push(['final', `Sao ${taps}/${N}`]);
     const line = steps.map(([k, l]) => (done[k] ? '✅' : '⬜') + l).join('  ');
     const all = steps.every(([k]) => done[k]);
-    return (all ? '🏁 ĐÃ XEM HẾT! ' : '⏸️ Rời trang. ') + line + (extra.muted ? '  🔇tắt nhạc' : '');
+    return (all ? '🏁 ĐÃ XEM HẾT! ' : '⏸️ Rời trang. ') + line;
   }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden || !done.start) return;
@@ -637,7 +630,7 @@ const Track = (() => {
 /* ---------------- Sound: music tracks + synthesized effects ---------------- */
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 const Sound = {
-  ctx: null, master: null, bus: null, fx: null, muted: false, started: false,
+  ctx: null, master: null, bus: null, fx: null, started: false,
   noiseBuf: null, plucks: {}, music: null,
   init() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -750,7 +743,6 @@ const Sound = {
   },
   note(m, t, vol = .06, dur = 1.8) { this.bell(this.fit(m), t, vol, dur); },
   // ---- effects ----
-  click() { this.noise(0, .05, { f: 2400, q: 1.2, gain: .06, a: .003 }); },
   blow() { this.noise(0, 1.2, { type: 'lowpass', f: 350, f2: 1000, q: .4, gain: .16, a: .25 }); },
   puff() {
     if (!this.ctx || this.ctx.currentTime - (this.lastPuff || 0) < .16) return;
@@ -794,12 +786,6 @@ const Sound = {
   startBg() {
     this.started = true; if (this.music) this.music.play('soft');
     if (!this.keyTimer) this.keyTimer = setInterval(() => { if (!document.hidden) this.chord(); }, 800); // learn the key while music plays
-  },
-  toggle() {
-    this.muted = !this.muted;
-    if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : .9, this.ctx.currentTime, .05);
-    if (this.music) this.music.mute(this.muted);
-    return this.muted;
   }
 };
 
@@ -847,7 +833,6 @@ const Music = {
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(level, t + ramp);
     if (holdSec) { g.setValueAtTime(level, t + holdSec); g.linearRampToValueAtTime(1, t + holdSec + 1.5); }
   },
-  mute(m) { for (const el of Object.values(this.tracks)) if (el._direct) el.muted = m; },
   pauseAll() { for (const el of Object.values(this.tracks)) el.pause(); },
   resume() { const el = this.tracks[this.cur]; if (el) el.play().catch(() => {}); }
 };
@@ -1048,12 +1033,10 @@ function boot() {
 }
 
 $('#startBtn').onclick = () => {
-  Sound.init(); Sound.click(); Sound.startBg(); vib(15);
-  $('#musicBtn').classList.add('show');
+  Sound.init(); Sound.startBg(); vib(15);
   Track.mark('start', '💌 Bấm "Mở quà nhé" — bắt đầu xem');
   go('s-intro');
 };
-$('#musicBtn').onclick = () => { const m = Sound.toggle(); $('#musicBtn').classList.toggle('off', m); if (m) Track.extra.muted = true; };
 
 /* ---------------- Intro ---------------- */
 enter['s-intro'] = async () => {
@@ -1077,7 +1060,7 @@ enter['s-intro'] = async () => {
   $('#introNext').classList.add('show');
 };
 $('#s-intro').addEventListener('click', e => { if (e.target.id !== 'introNext' && skipWait) skipWait(); });
-$('#introNext').onclick = () => { Sound.click(); Track.mark('intro', '✨ Xem xong phần mở đầu'); go('s-cake'); };
+$('#introNext').onclick = () => { Track.mark('intro', '✨ Xem xong phần mở đầu'); go('s-cake'); };
 
 /* ---------------- Cake ---------------- */
 let lit = 0, celebrated = false, blowHow = 'chạm vào nến', lighted = 0, lightingAll = false, ready = false;
@@ -1223,7 +1206,6 @@ function stopMic() {
   document.documentElement.style.setProperty('--squash', 0);
 }
 $('#cakeNext').onclick = () => {
-  Sound.click();
   document.querySelectorAll('.nb').forEach(b => b.classList.add('gone'));
   go('s-gift');
 };
@@ -1285,7 +1267,7 @@ async function typeLetter() {
   $('#letterNext').classList.add('show');
 }
 $('#paper').addEventListener('click', () => { if (typing) typeSkip = true; });
-$('#letterNext').onclick = () => { Sound.click(); Music.duck(1, 2); go('s-wishes'); };
+$('#letterNext').onclick = () => { Music.duck(1, 2); go('s-wishes'); };
 
 /* ---------------- Wishes deck ---------------- */
 let idx = 0, cards = [];
@@ -1360,7 +1342,7 @@ function flyOut(dir) {
   deck.addEventListener('pointerup', end);
   deck.addEventListener('pointercancel', end);
 })();
-$('#wishesNext').onclick = () => { Sound.click(); go(CONFIG.photos.length ? 's-photos' : 's-final'); };
+$('#wishesNext').onclick = () => { go(CONFIG.photos.length ? 's-photos' : 's-final'); };
 
 /* ---------------- Photos ---------------- */
 enter['s-photos'] = () => {
