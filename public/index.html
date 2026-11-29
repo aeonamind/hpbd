@@ -793,7 +793,7 @@ const Sound = {
    (iOS ignores <audio>.volume). CONFIG.music, if set, replaces both. */
 const Music = {
   tracks: {}, gains: {}, cur: null, duck_: null, ctx: null,
-  startAt: CONFIG.music ? {} : { party: 142.8 }, started: {},
+  startAt: CONFIG.music ? {} : { party: 141.9 }, started: {},
   attach(ctx, out) {
     this.ctx = ctx;
     const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/kokuhaku.mp3', party: 'audio/stupid-girl.mp3' };
