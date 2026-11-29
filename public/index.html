@@ -796,7 +796,7 @@ const Music = {
   startAt: CONFIG.music ? {} : { party: 141.9 }, started: {},
   attach(ctx, out) {
     this.ctx = ctx;
-    const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/kokuhaku.mp3', party: 'audio/stupid-girl.mp3' };
+    const files = CONFIG.music ? { soft: CONFIG.music, party: CONFIG.music } : { soft: 'audio/kokuhaku.mp3?v=2', party: 'audio/stupid-girl.mp3?v=2' };
     this.duck_ = ctx.createGain(); this.duck_.gain.value = 1; this.duck_.connect(out);
     this.an = ctx.createAnalyser(); this.an.fftSize = 8192; this.an.smoothingTimeConstant = .85; this.duck_.connect(this.an);
     const made = {};
