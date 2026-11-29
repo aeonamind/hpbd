@@ -674,21 +674,6 @@ const Sound = {
   note(m, t, vol = .06, dur = 1.8) { this.bell(this.fit(m), t, vol, dur); },
   // ---- effects ----
   click() { this.noise(0, .05, { f: 2400, q: 1.2, gain: .06, a: .003 }); },
-  strike() { // match: scratch + ignition
-    if (!this.ctx) return; const t = this.now();
-    for (let i = 0; i < 3; i++) this.noise(t + i * .04, .05, { f: 2200 + Math.random() * 900, q: 1.2, gain: .1 });
-    this.noise(t + .14, .7, { type: 'lowpass', f: 300, f2: 1100, q: .5, gain: .12, a: .08 });
-  },
-  ignite(i = 0, n = 17) { // a single candle catching fire
-    const t = this.now();
-    this.noise(t, .22, { type: 'lowpass', f: 250, f2: 900, q: .6, gain: .05, a: .04 });
-    const steps = 6, k = Math.min(steps - 1, Math.floor(i * steps / n));
-    if (k !== this.lastIgnite || i === 0) { this.lastIgnite = k; this.bell(this.arp(69, steps)[k], t + .02, .03, 1.8); }
-  },
-  ready() { // all candles lit: one soft chord, no run of notes
-    const t = this.now(), a = this.arp(64, 4);
-    a.slice(0, 3).forEach((m, i) => this.bell(m, t + i * .03, .022, 2.6));
-  },
   blow() { this.noise(0, 1.2, { type: 'lowpass', f: 350, f2: 1000, q: .4, gain: .16, a: .25 }); },
   puff() {
     if (!this.ctx || this.ctx.currentTime - (this.lastPuff || 0) < .16) return;
@@ -1007,7 +992,6 @@ enter['s-intro'] = async () => {
       const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', k); sp.textContent = w; p.appendChild(sp);
     });
     dots.children[i].classList.add('on');
-    Sound.note(74 + [0, 3, 7, 5, 9, 12][i % 6], 0, .028, 2);
     box.appendChild(p);
     await sleep(50); p.classList.add('show');
     await wait(1600 + lines[i].length * 38);
@@ -1019,7 +1003,7 @@ $('#s-intro').addEventListener('click', e => { if (e.target.id !== 'introNext' &
 $('#introNext').onclick = () => { Sound.click(); Track.mark('intro', '✨ Xem xong phần mở đầu'); go('s-cake'); };
 
 /* ---------------- Cake ---------------- */
-let lit = 0, celebrated = false, blowHow = 'chạm vào nến', lighted = 0, lightingAll = false;
+let lit = 0, celebrated = false, blowHow = 'chạm vào nến', lighted = 0, lightingAll = false, ready = false;
 function buildCandles() {
   const box = $('#candles'); box.innerHTML = '';
   const back = Math.ceil(N / 2), front = N - back;
@@ -1031,7 +1015,7 @@ function buildCandles() {
       const c = document.createElement('div'); c.className = 'c unlit';
       c.innerHTML = '<div class="stick"></div><div class="flame"></div><div class="smoke"></div>';
       c.style.left = x + '%'; c.style.top = (y - 66) + 'px'; c.style.zIndex = Math.round(y);
-      c.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); c.classList.contains('unlit') ? lightCandle(c) : blowOut(c); });
+      c.addEventListener('pointerdown', e => { e.stopPropagation(); Sound.init(); ready ? blowOut(c) : lightCandle(c); });
       box.appendChild(c);
     }
   };
@@ -1042,26 +1026,27 @@ function buildCandles() {
 function lightCandle(c) {
   if (!c.classList.contains('unlit')) return;
   c.classList.remove('unlit'); c.classList.add('lighting'); setTimeout(() => c.classList.remove('lighting'), 500);
-  Sound.ignite(lighted, N); vib(8);
-  if (++lighted === N) candlesReady();
+  vib(8);
+  lighted++;
+  if (!document.querySelector('.c.unlit')) candlesReady();
 }
 function candlesReady() {
+  if (ready) return; ready = true;
   $('#lightControls').classList.add('hidden');
   $('#cakeControls').classList.remove('hidden');
   $('#cakeTitle').textContent = 'Ước một điều đi nào...';
   $('#cakeSub').textContent = 'Nhắm mắt lại, ước thật thầm, rồi thổi nến nhé 🕯️';
-  Sound.ready();
 }
 $('#lightBtn').onclick = async () => {
   if (lightingAll) return; lightingAll = true;
-  Sound.init(); Sound.strike(); vib(20);
+  Sound.init(); vib(20);
   $('#lightBtn').classList.remove('pulse'); $('#lightBtn').disabled = true;
   await sleep(450);
   const left = [...document.querySelectorAll('.c.unlit')].sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left));
   for (const c of left) { lightCandle(c); await sleep(110); }
 };
 function blowOut(c) {
-  if (c.classList.contains('out') || c.classList.contains('unlit')) return;
+  if (!ready || c.classList.contains('out') || c.classList.contains('unlit')) return;
   c.classList.add('out'); lit--; Sound.puff();
   if (lit <= 0) celebrate();
 }
@@ -1124,8 +1109,10 @@ $('#micBtn').onclick = async () => {
     $('#cakeStatus').textContent = 'Trình duyệt chưa cho dùng mic 😢 Chạm vào nến để thổi nha!'; Track.send('🎤 Muốn thổi bằng mic nhưng trình duyệt không hỗ trợ'); return;
   }
   try {
+    if (navigator.audioSession) try { navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) {
+    if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e2) {}
     $('#cakeStatus').textContent = 'Không mở được mic 😢 Chạm vào nến hoặc nút bên cạnh nha!'; Track.send('🎤 Muốn thổi bằng mic nhưng không cấp quyền / lỗi mic'); return;
   }
   const ctx = Sound.ctx; await ctx.resume();
@@ -1153,6 +1140,8 @@ $('#micBtn').onclick = async () => {
 function stopMic() {
   cancelAnimationFrame(micRaf);
   if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (Sound.ctx) Sound.ctx.resume(); Music.resume();
   document.documentElement.style.setProperty('--lean', '0deg');
   document.documentElement.style.setProperty('--squash', 0);
 }
