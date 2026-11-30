@@ -1043,17 +1043,19 @@ $('#starGoal').textContent = N;
 function boot() {
   const preview = /[?&]preview/.test(location.search);
   const unlock = CONFIG.unlockAt ? new Date(CONFIG.unlockAt).getTime() : 0;
-  if (unlock && Date.now() < unlock && !preview) {
+  // server clock at page load (0 when served without the server): corrects a phone whose clock is off
+  const SERVER_NOW = /*__NOW__*/0, skew = SERVER_NOW ? SERVER_NOW - Date.now() : 0, now = () => Date.now() + skew;
+  if (unlock && now() < unlock && !preview) {
     Track.send(`🔒 Mở link trên ${Track.device} nhưng chưa tới giờ (đang xem đồng hồ đếm ngược)`);
     go('s-lock');
     const pad = n => String(n).padStart(2, '0');
     const t = setInterval(() => {
-      let s = Math.max(0, Math.floor((unlock - Date.now()) / 1000));
+      let s = Math.max(0, Math.ceil((unlock - now()) / 1000));
       $('#cd-d').textContent = Math.floor(s / 86400); s %= 86400;
       $('#cd-h').textContent = pad(Math.floor(s / 3600)); s %= 3600;
       $('#cd-m').textContent = pad(Math.floor(s / 60));
       $('#cd-s').textContent = pad(s % 60);
-      if (Date.now() >= unlock) { clearInterval(t); FX.confetti(80); go('s-start'); Track.send('🔓 Đã tới giờ, trang tự mở khóa khi cô ấy đang xem'); }
+      if (now() >= unlock) { clearInterval(t); FX.confetti(80); go('s-start'); Track.send('🔓 Đã tới giờ, trang tự mở khóa khi cô ấy đang xem'); }
     }, 250);
   } else { go('s-start'); Track.send(`👀 Đã mở link trên ${Track.device}${Track.visit > 1 ? ' (mở lại)' : ''}`); }
 }

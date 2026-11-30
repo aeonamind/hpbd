@@ -196,7 +196,8 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/' || pathname === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-    res.end(req.method === 'HEAD' ? undefined : current().page);
+    // stamp the server clock so the lock does not depend on the phone's clock
+    res.end(req.method === 'HEAD' ? undefined : current().page.replace('/*__NOW__*/0', () => String(Date.now())));
     return;
   }
   serveStatic(req, res, pathname);
