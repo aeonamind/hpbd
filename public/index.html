@@ -133,17 +133,15 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
 .tiny{font-size:12px;color:var(--muted);opacity:.8;margin-top:18px}
 /* sound hint on the start screen: the music matters, so it should be hard to miss */
-#soundHint{display:flex;align-items:center;gap:14px;margin-top:26px;padding:12px 20px 12px 16px;border-radius:999px;text-align:left;
-  background:rgba(var(--glow),.14);border:1px solid rgba(var(--glow),.45);box-shadow:0 0 28px rgba(var(--glow),.28);
-  animation:hintIn .8s .6s both, hintGlow 2.4s 1.4s ease-in-out infinite}
-#soundHint b{display:block;font-size:16px;font-weight:700}
-#soundHint small{display:block;font-size:12.5px;line-height:1.35;opacity:.8;margin-top:2px}
-#soundHint .eq{display:flex;align-items:flex-end;gap:3px;height:24px;flex:none}
-#soundHint .eq i{width:4px;height:100%;border-radius:2px;background:linear-gradient(var(--pink),var(--gold));transform-origin:50% 100%;animation:eq 1s ease-in-out infinite}
-#soundHint .eq i:nth-child(2){animation-delay:-.35s}#soundHint .eq i:nth-child(3){animation-delay:-.7s}#soundHint .eq i:nth-child(4){animation-delay:-.2s}
-@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-@keyframes hintIn{from{opacity:0;transform:translateY(10px)}}
-@keyframes hintGlow{50%{box-shadow:0 0 44px rgba(var(--glow),.5)}}
+#soundHint{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 16px 8px 12px;border-radius:999px;text-align:left;
+  background:rgba(var(--glow),.07);border:1px solid rgba(var(--glow),.2);animation:hintIn .8s .6s both}
+#soundHint b{display:block;font-size:13.5px;font-weight:600}
+#soundHint small{display:block;font-size:11.5px;line-height:1.35;opacity:.65;margin-top:1px}
+#soundHint .eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none;opacity:.7}
+#soundHint .eq i{width:3px;height:100%;border-radius:2px;background:currentColor;transform-origin:50% 100%;animation:eq 1.2s ease-in-out infinite}
+#soundHint .eq i:nth-child(2){animation-delay:-.4s}#soundHint .eq i:nth-child(3){animation-delay:-.8s}
+@keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes hintIn{from{opacity:0;transform:translateY(8px)}}
 
 /* ---------- lock ---------- */
 .count{display:flex;gap:10px;margin:22px 0}
@@ -441,8 +439,8 @@ h1.script{font-size:clamp(38px,11vw,58px);margin:.1em 0;line-height:1.15;
   <h1 class="script js-name"></h1>
   <button class="btn pulse" id="startBtn" style="margin-top:26px">Mở quà nhé 🎁</button>
   <div id="soundHint" role="note">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span><b>Bật loa lên nha!</b><small>Có nhạc nền, nghe mới trọn vẹn 🎧<br>iPhone nhớ tắt chế độ im lặng</small></span>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span><b>Bật loa lên nha, có nhạc nền đó 🎧</b><small>iPhone nhớ tắt chế độ im lặng</small></span>
   </div>
 </section>
 
